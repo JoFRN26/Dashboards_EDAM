@@ -93,6 +93,13 @@
   .toc a:hover { background: var(--surface2); color: var(--text); }
   .toc a.active { background: var(--blue-bg); color: var(--blue-text); }
   .tools { display: flex; align-items: center; gap: 6px; }
+
+  /* Fecha del último dato (en la barra fija) */
+  .data-date { display: inline-flex; align-items: center; gap: 6px; margin: 0 auto; padding: 4px 11px; border-radius: var(--radius); background: var(--surface2); font-size: 12px; color: var(--text-sec); white-space: nowrap; }
+  .data-date b { font-family: 'JetBrains Mono', ui-monospace, monospace; font-weight: 500; color: var(--text); }
+  .data-date .dd-ago { color: var(--text-hint); }
+  .data-date.stale { background: var(--amber-bg); color: var(--amber-text); }
+  .data-date.stale b, .data-date.stale .dd-ago { color: inherit; }
   .date-range { display: flex; gap: 5px; }
   .range-btn { font-size: 12px; padding: 4px 11px; border-radius: var(--radius); border: 1px solid var(--border-md); background: transparent; color: var(--text-sec); cursor: pointer; transition: background 0.12s; white-space: nowrap; list-style: none; }
   .range-btn::-webkit-details-marker { display: none; }
@@ -201,19 +208,21 @@
   .footer { margin-top: 2rem; padding-top: 1rem; border-top: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; }
   .footer p { font-size: 12px; color: var(--text-hint); }
 
-  @media (max-width: 1000px) { .toc { display: none; } .cmp-grid { grid-template-columns: repeat(2, 1fr); } }
+  @media (max-width: 1000px) { .toc { display: none; } .data-date { margin-left: 0; } .cmp-grid { grid-template-columns: repeat(2, 1fr); } }
   @media (max-width: 800px) { .grid-2 { grid-template-columns: 1fr; } }
   @media (max-width: 700px) {
     .metric-row { grid-template-columns: repeat(2, 1fr); }
     .page { padding: 1rem; }
-    .toolbar { overflow: visible; }
+    .toolbar { overflow: visible; flex-wrap: wrap; row-gap: 6px; }
+    .data-date { order: -1; flex-basis: 100%; margin: 0; padding: 0 2px; background: none; font-size: 11.5px; }
+    .data-date.stale { background: none; }
     .tools { margin-left: auto; gap: 4px; }
     .date-range { gap: 4px; }
     .range-btn { padding: 4px 8px; }
     /* En móvil el botón "Personalizado" se abrevia a "Fechas" (cuando no hay rango personalizado activo) */
     .custom-range summary:not(.active) #customLabel { font-size: 0; }
     .custom-range summary:not(.active) #customLabel::after { content: attr(data-short); font-size: 12px; }
-    .custom-panel { position: fixed; left: 1rem; right: 1rem; top: 3.4rem; width: auto; }
+    .custom-panel { position: fixed; left: 1rem; right: 1rem; top: 5.6rem; width: auto; }
   }
   @media (max-width: 480px) { .cmp-grid { grid-template-columns: 1fr; } }
   @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
@@ -270,6 +279,10 @@
       <a href="#sec-negociacion" data-sec="sec-negociacion">Negociación</a>
       <a href="#sec-riesgo" data-sec="sec-riesgo">Riesgo y ejecución</a>
     </nav>
+    <div class="data-date" id="dataDate">
+      <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5" width="16" height="16" rx="2"/><path d="M16 3v4M8 3v4M4 11h16"/></svg>
+      <span id="dd-label">Último dato</span> <b id="dd-date">—</b> <span class="dd-ago" id="dd-ago"></span>
+    </div>
     <div class="tools">
       <div class="date-range" role="group" aria-label="Rango de fechas">
         <button class="range-btn active" data-range="1M" aria-pressed="true" onclick="setRange(this,'1M')">1M</button>
@@ -886,6 +899,25 @@ function renderChart(id, spec, d, ranges) {
   });
 }
 
+// Pastilla de la barra fija: fecha del último dato del archivo y cuánto tiempo atrás fue.
+// Se pone en ámbar si el dato tiene 5 días o más (puede estar desactualizado).
+function updateDataDate() {
+  const box = document.getElementById('dataDate');
+  if (!box) return;
+  const last = DATA.DATES && DATA.DATES.length ? DATA.DATES[DATA.DATES.length - 1] : null;
+  document.getElementById('dd-label').textContent = SAMPLE ? 'Último dato (ejemplo)' : 'Último dato';
+  document.getElementById('dd-date').textContent = formatDashboardDate(last);
+  const ago = document.getElementById('dd-ago');
+  const now = new Date();
+  const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+  box.title = 'Hoy es ' + today.toLocaleDateString('es-PE', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+  if (!last) { ago.textContent = ''; box.classList.remove('stale'); return; }
+  const [y, m, d] = last.split('-').map(Number);
+  const days = Math.round((today - new Date(y, m - 1, d)) / 864e5);
+  ago.textContent = days < 0 ? '' : days === 0 ? '· hoy' : days === 1 ? '· ayer' : '· hace ' + days + ' días';
+  box.classList.toggle('stale', !SAMPLE && days >= 5);
+}
+
 function renderCharts() {
   destroyAll();
   const d = sliceData(DATA);
@@ -896,6 +928,7 @@ function renderCharts() {
   updateKPIs(d);
   const visibleEndDate = d.DATES && d.DATES.length ? d.DATES[d.DATES.length - 1] : null;
   updateReturnsTable(visibleEndDate);
+  updateDataDate();
   document.getElementById('gen-date').textContent = formatDashboardDate(DATA.DATES[DATA.DATES.length - 1]) + (SAMPLE ? ' (ejemplo)' : '');
 }
 
