@@ -3,8 +3,8 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="color-scheme" content="light dark">
 <title>Dashboard — ETFPESOV</title>
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@2.44.0/tabler-icons.min.css">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
@@ -17,8 +17,8 @@
     --border: rgba(0,0,0,0.10);
     --border-md: rgba(0,0,0,0.18);
     --text: #1a1a18;
-    --text-sec: #6b6b67;
-    --text-hint: #9a9a96;
+    --text-sec: #5c5c58;
+    --text-hint: #6e6e6a;
     --blue: #1F4E79;
     --blue-bg: #e8eef3;
     --blue-text: #163449;
@@ -31,124 +31,192 @@
     --amber: #BA7517;
     --amber-bg: #faeeda;
     --amber-text: #633806;
-    --gray: #5F5E5A;
     --radius: 8px;
     --radius-lg: 12px;
-    --etf: #1F4E79;
-    --bench: #888780;
+    /* Colores de los gráficos (se leen desde JS, así cambian con el tema) */
+    --c-etf: #1F4E79;
+    --c-bench: #8a8984;
+    --c-amber: #BA7517;
+    --c-red: #B03A3A;
+    --c-w1: #1F4E79; --c-w2: #E08A00; --c-w3: #00916B; --c-w4: #9B4DCA;   /* ventanas 30 / 60 / 180 / 360 días (o 7 / 30 / 90) */
+    --c-tick: #5c5c58;
+    --c-grid: rgba(0,0,0,0.07);
   }
   @media (prefers-color-scheme: dark) {
     :root {
       --bg: #1c1c1a; --surface: #252523; --surface2: #2e2e2b;
       --border: rgba(255,255,255,0.10); --border-md: rgba(255,255,255,0.18);
-      --text: #f0efec; --text-sec: #a0a09a; --text-hint: #6e6e68;
+      --text: #f0efec; --text-sec: #a8a8a2; --text-hint: #8d8d87;
       --blue: #6FA0C7; --blue-bg: #16283b; --blue-text: #a9cbe4;
       --green: #1D9E75; --green-bg: #063825; --green-text: #5dcaa5;
       --red: #E24B4A; --red-bg: #3d1515; --red-text: #f09595;
       --amber: #EF9F27; --amber-bg: #3d2408; --amber-text: #fac775;
+      --c-etf: #7FB0D8; --c-bench: #9a9a94; --c-amber: #EF9F27; --c-red: #E26766;
+      --c-w1: #7FB0D8; --c-w2: #F2A33A; --c-w3: #3FCB9F; --c-w4: #C48DF0;
+      --c-tick: #a8a8a2; --c-grid: rgba(255,255,255,0.08);
     }
   }
-  html { font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif; font-size: 15px; background: var(--bg); color: var(--text); }
+  html { font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif; font-size: 15px; background: var(--bg); color: var(--text); scroll-behavior: smooth; }
   body { min-height: 100vh; }
   .page { max-width: 1200px; margin: 0 auto; padding: 2rem 1.5rem; }
+  .ic { width: 14px; height: 14px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; flex-shrink: 0; }
+  button { font-family: inherit; }
+  :focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; }
 
   /* Header */
-  .header { display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: 1rem; margin-bottom: 1.5rem; border-bottom: 0.5px solid var(--border); padding-bottom: 1.25rem; }
+  .header { display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: 1rem; margin-bottom: 1rem; }
   .header-left h1 { font-size: 20px; font-weight: 500; }
   .header-left p { font-size: 13px; color: var(--text-sec); margin-top: 3px; }
-  .header-right { display: flex; flex-direction: column; align-items: flex-end; gap: 10px; }
-  .badges { display: flex; gap: 6px; flex-wrap: wrap; }
-  .badge { font-size: 11px; font-weight: 500; padding: 3px 10px; border-radius: var(--radius); }
+  .badges { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; justify-content: flex-end; }
+  .badge { font-size: 12px; font-weight: 500; padding: 3px 10px; border-radius: var(--radius); }
   .badge-blue { background: var(--blue-bg); color: var(--blue-text); }
   .badge-green { background: var(--green-bg); color: var(--green-text); }
   .badge-amber { background: var(--amber-bg); color: var(--amber-text); }
-  .link-btn { display: inline-flex; align-items: center; gap: 5px; font-size: 11px; font-weight: 600; padding: 4px 12px; border-radius: var(--radius); border: none; background: var(--green); color: #ffffff; text-decoration: none; transition: opacity 0.12s; }
-  .link-btn:hover { opacity: 0.85; }
+  .btn-sec { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 500; padding: 4px 12px; border-radius: var(--radius); border: 1px solid var(--border-md); background: transparent; color: var(--text); text-decoration: none; cursor: pointer; transition: background 0.12s; }
+  .btn-sec:hover { background: var(--surface2); }
+
+  /* Estado de carga (línea compacta bajo el título) */
+  .status-line { display: flex; align-items: center; flex-wrap: wrap; gap: 7px; font-size: 12px; color: var(--text-sec); margin-top: 8px; }
+  .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--green); flex-shrink: 0; }
+  .dot.warn { background: var(--amber); }
+  .dot.err { background: var(--red); }
+  .status-line details summary { cursor: pointer; color: var(--blue); list-style: none; }
+  .status-line details summary::-webkit-details-marker { display: none; }
+  .status-line details[open] summary { margin-bottom: 4px; }
+  .status-line details p { flex-basis: 100%; }
+  #status-details { max-width: 100%; }
+
+  /* Barra fija: secciones + rango */
+  .toolbar { position: sticky; top: 0; z-index: 30; display: flex; justify-content: space-between; align-items: center; gap: 12px; margin: 0 -0.75rem 0.5rem; padding: 0.55rem 0.75rem; background: var(--bg); background: color-mix(in srgb, var(--bg) 92%, transparent); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); border-bottom: 1px solid var(--border); border-top: 1px solid var(--border); }
+  .toc { display: flex; gap: 2px; flex-wrap: wrap; }
+  .toc a { font-size: 12.5px; font-weight: 500; color: var(--text-sec); text-decoration: none; padding: 4px 10px; border-radius: var(--radius); }
+  .toc a:hover { background: var(--surface2); color: var(--text); }
+  .toc a.active { background: var(--blue-bg); color: var(--blue-text); }
+  .tools { display: flex; align-items: center; gap: 6px; }
   .date-range { display: flex; gap: 5px; }
-  .range-btn { font-size: 11px; padding: 3px 10px; border-radius: var(--radius); border: 0.5px solid var(--border-md); background: transparent; color: var(--text-sec); cursor: pointer; transition: background 0.12s; }
+  .range-btn { font-size: 12px; padding: 4px 11px; border-radius: var(--radius); border: 1px solid var(--border-md); background: transparent; color: var(--text-sec); cursor: pointer; transition: background 0.12s; white-space: nowrap; list-style: none; }
+  .range-btn::-webkit-details-marker { display: none; }
   .range-btn:hover { background: var(--surface2); }
-  .range-btn.active { background: var(--blue-bg); color: var(--blue-text); border-color: transparent; }
+  .range-btn.active { background: var(--blue-bg); color: var(--blue-text); border-color: transparent; font-weight: 600; }
+  .custom-range { position: relative; }
+  .custom-range summary { cursor: pointer; display: block; }
+  .custom-panel { position: absolute; right: 0; top: calc(100% + 8px); z-index: 40; display: flex; align-items: center; gap: 6px; flex-wrap: wrap; width: max-content; max-width: 90vw; padding: 10px 12px; background: var(--surface); border: 1px solid var(--border-md); border-radius: var(--radius-lg); box-shadow: 0 8px 24px rgba(0,0,0,0.14); font-size: 12px; color: var(--text-sec); }
+  .custom-panel input[type="date"] { font: inherit; font-size: 12px; padding: 4px 8px; border-radius: var(--radius); border: 1px solid var(--border-md); background: transparent; color: var(--text); color-scheme: light dark; }
+  .date-apply { font-size: 12px; font-weight: 600; padding: 5px 12px; border-radius: var(--radius); border: none; background: var(--blue); color: #fff; cursor: pointer; }
+  .date-apply:hover { opacity: 0.88; }
+  @media (prefers-color-scheme: dark) { .date-apply { color: #0b1620; } }
 
-  /* Selector de fechas personalizado (antes sin estilos): mismos tokens que .range-btn */
-  .date-controls { display: flex; align-items: center; justify-content: flex-end; flex-wrap: wrap; gap: 6px; font-size: 11px; color: var(--text-sec); }
-  .date-controls input[type="date"] { font: inherit; font-size: 11px; padding: 3px 8px; border-radius: var(--radius); border: 0.5px solid var(--border-md); background: transparent; color: var(--text); color-scheme: light dark; }
-  .date-apply { font-size: 11px; padding: 3px 10px; border-radius: var(--radius); border: 0.5px solid var(--border-md); background: transparent; color: var(--text-sec); cursor: pointer; transition: background 0.12s; }
-  .date-apply:hover { background: var(--surface2); }
-
-  /* Upload */
-  .upload-zone { border: 1.5px dashed var(--border-md); border-radius: var(--radius-lg); padding: 1.5rem; text-align: center; margin-bottom: 1.5rem; cursor: pointer; transition: background 0.15s; }
+  /* Zona de carga: solo aparece si falla la carga automática */
+  .upload-zone { border: 1.5px dashed var(--border-md); border-radius: var(--radius-lg); padding: 1.25rem; text-align: center; margin: 1rem 0; cursor: pointer; transition: background 0.15s; }
+  .upload-zone[hidden] { display: none; }
   .upload-zone:hover { background: var(--surface2); }
-  .upload-zone i { font-size: 26px; color: var(--text-hint); display: block; margin-bottom: 6px; }
+  .upload-zone .ic { width: 26px; height: 26px; color: var(--text-hint); display: block; margin: 0 auto 6px; }
   .up-title { font-size: 14px; font-weight: 500; color: var(--text); margin-bottom: 3px; }
   .up-hint { font-size: 12px; color: var(--text-sec); }
+  .up-cols { margin-top: 8px; font-size: 12px; color: var(--text-sec); text-align: left; }
+  .up-cols summary { cursor: pointer; text-align: center; color: var(--blue); }
+  .up-cols p { margin-top: 6px; }
   .file-input { display: none; }
-  .up-btn { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 500; padding: 6px 14px; border-radius: var(--radius); border: 0.5px solid var(--border-md); background: transparent; color: var(--text); cursor: pointer; margin-top: 10px; }
-  .up-btn:hover { background: var(--surface2); }
-  .status { display: flex; align-items: center; justify-content: center; gap: 7px; font-size: 12px; color: var(--text-sec); margin-top: 8px; }
-  .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--green); flex-shrink: 0; }
+  .drag-overlay { position: fixed; inset: 0; z-index: 100; display: none; align-items: center; justify-content: center; background: rgba(15,30,45,0.55); color: #fff; font-size: 18px; font-weight: 600; }
+  .drag-overlay.on { display: flex; }
 
-  /* Section labels */
+  /* Secciones */
+  .sec { scroll-margin-top: 64px; }
+  .sec-title { font-size: 16px; font-weight: 600; margin: 1.75rem 0 0.9rem; }
   .sec-label { display: flex; align-items: center; gap: 7px; font-size: 12.5px; font-weight: 600; color: var(--text-hint); margin-bottom: 8px; }
   .sec-label::before { content: ''; width: 8px; height: 8px; border-radius: 2px; background: currentColor; flex-shrink: 0; }
   .sec-label.etf-label { color: var(--blue-text); }
-  .sec-label.bench-label { color: var(--text-hint); }
-
-  /* Metric rows */
   .metric-section { margin-bottom: 1.25rem; }
-  .metric-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
-  .metric-row-five { display: grid; grid-template-columns: repeat(5, 1fr); gap: 10px; }
-  .metric { border-radius: var(--radius); padding: 12px 14px; }
-  .metric.etf { background: var(--blue-bg); }
-  .metric.bench { background: var(--surface2); }
-  .metric .m-label { font-size: 12px; color: var(--text-sec); margin-bottom: 4px; }
-  .metric .m-value { font-family: 'JetBrains Mono', ui-monospace, monospace; font-size: 22px; font-weight: 500; color: var(--text); line-height: 1.2; letter-spacing: -0.02em; }
-  .metric .m-sub { font-size: 11px; margin-top: 3px; color: var(--text-hint); }
-  .metric.metric-hero .m-value { font-size: 32px; font-weight: 600; }
-  .metric.metric-hero .m-label { font-size: 12.5px; font-weight: 600; }
+
+  /* Tarjetas comparativas ETF vs Benchmark */
+  .cmp-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-bottom: 1rem; }
+  .cmp { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg); overflow: hidden; display: flex; flex-direction: column; }
+  .cmp-label { font-size: 12.5px; font-weight: 600; color: var(--text-sec); padding: 10px 14px 8px; }
+  .cmp-band { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; padding: 8px 14px; }
+  .cmp-etf { background: var(--blue-bg); }
+  .cmp-bench { background: var(--surface2); }
+  .cmp-tag { font-size: 11.5px; font-weight: 500; color: var(--text-sec); }
+  .cmp-val { font-family: 'JetBrains Mono', ui-monospace, monospace; letter-spacing: -0.02em; color: var(--text); }
+  .cmp-etf .cmp-val { font-size: 22px; font-weight: 600; }
+  .cmp-bench .cmp-val { font-size: 16px; font-weight: 500; color: var(--text-sec); }
+  .cmp-hero .cmp-etf .cmp-val { font-size: 26px; }
+  .cmp-foot { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; flex-wrap: wrap; padding: 8px 14px 10px; font-size: 12px; color: var(--text-sec); margin-top: auto; }
+  .cmp-delta { font-family: 'JetBrains Mono', ui-monospace, monospace; font-weight: 500; color: var(--text); }
   .pos { color: var(--green); }
   .neg { color: var(--red); }
   .neu { color: var(--text-hint); }
 
+  /* Tarjetas simples (patrimonio y negociación) */
+  .metric-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
+  .metric-row + .metric-row { margin-top: 10px; }
+  .metric { border-radius: var(--radius); padding: 12px 14px; }
+  .metric.etf { background: var(--blue-bg); }
+  .metric .m-label { font-size: 12.5px; color: var(--text-sec); margin-bottom: 4px; }
+  .metric .m-value { font-family: 'JetBrains Mono', ui-monospace, monospace; font-size: 22px; font-weight: 500; color: var(--text); line-height: 1.2; letter-spacing: -0.02em; }
+  .metric .m-sub { font-size: 12px; margin-top: 3px; color: var(--text-hint); }
+
   /* Cards */
-  .card { background: var(--surface); border: 0.5px solid var(--border); border-radius: var(--radius-lg); padding: 1rem 1.25rem; }
-  .card-title { font-size: 13px; font-weight: 500; color: var(--text); }
-  .card-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
+  .card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg); padding: 1rem 1.25rem; }
+  .card-title { font-size: 13.5px; font-weight: 500; color: var(--text); }
+  .card-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
   .card-primary { border-top: 3px solid var(--blue); }
   .card-primary .card-title { font-size: 14px; font-weight: 600; }
   .grid-full { margin-bottom: 1rem; }
-
   .grid-2 { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:1rem; margin-bottom:1rem; }
-  @media (max-width: 800px) { .grid-2 { grid-template-columns:1fr; } }
   .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 1rem; margin-bottom: 1rem; }
 
-  /* Legend */
-  .legend { display: flex; gap: 12px; flex-wrap: wrap; margin-bottom: 8px; }
-  .legend-item { display: flex; align-items: center; gap: 5px; font-size: 11px; color: var(--text-sec); }
-  .legend-dot { width: 10px; height: 10px; border-radius: 2px; flex-shrink: 0; }
+  /* Leyenda interactiva (clic para ocultar / mostrar una serie) */
+  .legend { display: flex; gap: 6px 14px; flex-wrap: wrap; margin-bottom: 8px; }
+  .lg { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; color: var(--text-sec); background: none; border: none; padding: 2px 4px; border-radius: 6px; cursor: pointer; }
+  .lg:hover { background: var(--surface2); }
+  .lg.off { opacity: 0.45; text-decoration: line-through; }
+  .lg .sw { width: 16px; height: 0; border-top: 2.5px solid var(--sw); flex-shrink: 0; }
+  .lg .sw.dash { border-top-style: dashed; }
+  .lg .sw.bar { height: 10px; width: 10px; border: none; background: var(--sw); opacity: 0.6; border-radius: 2px; }
+  .lg-val { font-family: 'JetBrains Mono', ui-monospace, monospace; font-weight: 500; color: var(--text); }
+  .chart-wrap { position: relative; width: 100%; }
+  .empty-msg { display: none; position: absolute; inset: 0; align-items: center; justify-content: center; font-size: 13px; color: var(--text-hint); background: var(--surface2); border-radius: var(--radius); }
+  .chart-wrap.empty canvas { visibility: hidden; }
+  .chart-wrap.empty .empty-msg { display: flex; }
 
-  /* Comparative returns table */
+  /* Tablas (retornos / tracking) */
   .returns-wrap { overflow-x: auto; }
   .returns-table { width: 100%; border-collapse: collapse; font-size: 13px; }
   .returns-table th,
-  .returns-table td { padding: 11px 14px; border-bottom: 0.5px solid var(--border); text-align: right; }
+  .returns-table td { padding: 11px 14px; border-bottom: 1px solid var(--border); text-align: right; white-space: nowrap; }
   .returns-table th:first-child,
   .returns-table td:first-child { text-align: left; }
-  .returns-table th { color: var(--text-sec); font-size: 11px; font-weight: 500; text-transform: uppercase; letter-spacing: 0.04em; }
+  .returns-table th { color: var(--text-sec); font-size: 11.5px; font-weight: 500; text-transform: uppercase; letter-spacing: 0.04em; }
   .returns-table td { font-family: 'JetBrains Mono', ui-monospace, monospace; font-variant-numeric: tabular-nums; }
   .returns-table tbody tr:last-child td { border-bottom: none; }
-  .returns-name { font-weight: 500; }
+  .returns-name { font-family: 'Inter', system-ui, sans-serif !important; font-weight: 500; }
   .returns-value.pos { color: var(--green); }
   .returns-value.neg { color: var(--red); }
+  .returns-excess td { background: var(--surface2); }
+  .returns-excess .returns-name { color: var(--text-sec); font-weight: 400; }
+  .returns-excess td:first-child { border-radius: 0 0 0 var(--radius); }
+  .returns-excess td:last-child { border-radius: 0 0 var(--radius) 0; }
 
   /* Footer */
-  .footer { margin-top: 2rem; padding-top: 1rem; border-top: 0.5px solid var(--border); display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; }
-  .footer p { font-size: 11px; color: var(--text-hint); }
+  .footer { margin-top: 2rem; padding-top: 1rem; border-top: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; }
+  .footer p { font-size: 12px; color: var(--text-hint); }
 
+  @media (max-width: 1000px) { .toc { display: none; } .cmp-grid { grid-template-columns: repeat(2, 1fr); } }
+  @media (max-width: 800px) { .grid-2 { grid-template-columns: 1fr; } }
   @media (max-width: 700px) {
     .metric-row { grid-template-columns: repeat(2, 1fr); }
-    .metric-row-five { grid-template-columns: repeat(2, 1fr); }
     .page { padding: 1rem; }
+    .toolbar { overflow: visible; }
+    .tools { margin-left: auto; gap: 4px; }
+    .date-range { gap: 4px; }
+    .range-btn { padding: 4px 8px; }
+    /* En móvil el botón "Personalizado" se abrevia a "Fechas" (cuando no hay rango personalizado activo) */
+    .custom-range summary:not(.active) #customLabel { font-size: 0; }
+    .custom-range summary:not(.active) #customLabel::after { content: attr(data-short); font-size: 12px; }
+    .custom-panel { position: fixed; left: 1rem; right: 1rem; top: 3.4rem; width: auto; }
   }
+  @media (max-width: 480px) { .cmp-grid { grid-template-columns: 1fr; } }
+  @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
 </style>
 </head>
 <body>
@@ -158,350 +226,192 @@
     <div class="header-left">
       <h1>ETFPESOV — Dashboard de gestión</h1>
       <p>Período de la Data · <span id="nav-date">ene 2024 – dic 2024</span></p>
+      <div class="status-line" aria-live="polite">
+        <span class="dot warn" id="status-dot"></span>
+        <span id="status-text">Mostrando datos de ejemplo · cargando Data-ETFPESOV.xlsx...</span>
+        <details id="status-details" hidden>
+          <summary>ver detalle de columnas</summary>
+          <p id="status-detail"></p>
+        </details>
+      </div>
     </div>
-    <div class="header-right">
-      <div class="badges">
-        <span class="badge badge-blue">Renta fija</span>
-        <span class="badge badge-green" id="data-badge">NAV actualizado</span>
-        <a class="link-btn" href="https://jofrn26.github.io/Dashboards_EDAM/ETFPESOV/Bonos/" target="_blank" rel="noopener noreferrer">
-          <i class="ti ti-external-link"></i> Dashboard de Bonos
-        </a>
-      </div>
-      <div class="date-range">
-        <button class="range-btn active" onclick="setRange(this,'1M')">1M</button>
-        <button class="range-btn" onclick="setRange(this,'3M')">3M</button>
-        <button class="range-btn" onclick="setRange(this,'6M')">6M</button>
-        <button class="range-btn" onclick="setRange(this,'YTD')">YTD</button>
-        <button class="range-btn" onclick="setRange(this,'1A')">1A</button>
-        <button class="range-btn" onclick="setRange(this,'ALL')">Todo</button>
-      </div>
-      <div class="date-controls">
-        <label for="dateFrom">Desde</label>
-        <input type="date" id="dateFrom">
-        <label for="dateTo">Hasta</label>
-        <input type="date" id="dateTo">
-        <button class="date-apply" onclick="applyCustomRange()">Aplicar</button>
-      </div>
+    <div class="badges">
+      <span class="badge badge-blue">Renta fija</span>
+      <span class="badge badge-green" id="data-badge">NAV actualizado</span>
+      <label class="btn-sec" for="fileInput" title="Cargar otro archivo .xlsx / .csv (también puedes arrastrarlo a la página)">
+        <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2M7 9l5-5 5 5M12 4v12"/></svg> Cargar archivo
+      </label>
+      <a class="btn-sec" href="https://jofrn26.github.io/Dashboards_EDAM/ETFPESOV/Bonos/" target="_blank" rel="noopener noreferrer">
+        <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6H6a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6M11 13l9-9M15 4h5v5"/></svg> Dashboard de Bonos
+      </a>
     </div>
   </div>
 
-<div class="upload-zone" id="dropzone" onclick="document.getElementById('fileInput').click()">
-    <i class="ti ti-upload"></i>
+  <input type="file" class="file-input" id="fileInput" accept=".xlsx,.xls,.csv" onchange="handleFile(event); this.value=''">
+
+  <!-- Aparece solo si falla la carga automática -->
+  <div class="upload-zone" id="dropzone" role="button" tabindex="0" hidden aria-label="Cargar archivo Excel o CSV">
+    <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2M7 9l5-5 5 5M12 4v12"/></svg>
     <div class="up-title">Arrastra tu Excel o haz clic para cargar</div>
-    <div class="up-hint">Columnas: Fecha · NAV · Patrimonio · Partícipes · Volumen · Operaciones · TE 30 días · TE 60 días · TE 180 días · Slippage 30 días · Slippage 60 días · Duración · YTM · Cupón · NAV_Benchmark · Dur_Benchmark · YTM_Benchmark · Cupón_Benchmark · ETFPESOV_Ac% · BENCHMARK_Ac% · Drawdown · Maximum Drawdown</div>
-    <button class="up-btn" onclick="event.stopPropagation(); document.getElementById('fileInput').click()"><i class="ti ti-file"></i> Seleccionar archivo .xlsx / .csv</button>
-    <input type="file" class="file-input" id="fileInput" accept=".xlsx,.xls,.csv" onchange="handleFile(event)">
-    <div class="status">
-      <div class="dot"></div>
-      <span id="status-text">Mostrando datos de ejemplo · cargando Data-ETFPESOV.xlsx...</span>
+    <div class="up-hint">Formatos admitidos: .xlsx, .xls, .csv</div>
+    <details class="up-cols" onclick="event.stopPropagation()">
+      <summary>Ver columnas esperadas</summary>
+      <p>Fecha · NAV · VWAP · Patrimonio · Partícipes · Volumen · Operaciones · Duración · YTM · Cupón · NAV_Benchmark · Dur_Benchmark · YTM_Benchmark · Cupón_Benchmark · ETFPESOV_Ac% · BENCHMARK_Ac% · Drawdown · Maximum Drawdown · TE 30/60/180/360 días · Slippage 30/60/180/360 días · Dislocation 30/60/180/360 días · Vol Mediana 30/60/180/360 días · BAS 7/30/90</p>
+    </details>
+  </div>
+  <div class="drag-overlay" id="dragOverlay">Suelta el archivo .xlsx / .csv para cargarlo</div>
+
+  <!-- Barra fija: navegación por secciones y rango de fechas -->
+  <div class="toolbar" id="toolbar">
+    <nav class="toc" aria-label="Secciones">
+      <a href="#sec-resumen" data-sec="sec-resumen">Resumen</a>
+      <a href="#sec-rendimiento" data-sec="sec-rendimiento">Rendimiento</a>
+      <a href="#sec-cartera" data-sec="sec-cartera">Cartera</a>
+      <a href="#sec-negociacion" data-sec="sec-negociacion">Negociación</a>
+      <a href="#sec-riesgo" data-sec="sec-riesgo">Riesgo y ejecución</a>
+    </nav>
+    <div class="tools">
+      <div class="date-range" role="group" aria-label="Rango de fechas">
+        <button class="range-btn active" data-range="1M" aria-pressed="true" onclick="setRange(this,'1M')">1M</button>
+        <button class="range-btn" data-range="3M" aria-pressed="false" onclick="setRange(this,'3M')">3M</button>
+        <button class="range-btn" data-range="6M" aria-pressed="false" onclick="setRange(this,'6M')">6M</button>
+        <button class="range-btn" data-range="YTD" aria-pressed="false" onclick="setRange(this,'YTD')">YTD</button>
+        <button class="range-btn" data-range="1A" aria-pressed="false" onclick="setRange(this,'1A')">1A</button>
+        <button class="range-btn" data-range="ALL" aria-pressed="false" onclick="setRange(this,'ALL')">Todo</button>
+      </div>
+      <details class="custom-range" id="customRange">
+        <summary class="range-btn" id="customSummary"><span id="customLabel" data-short="Fechas">Personalizado</span></summary>
+        <div class="custom-panel">
+          <label for="dateFrom">Desde</label>
+          <input type="date" id="dateFrom">
+          <label for="dateTo">Hasta</label>
+          <input type="date" id="dateTo">
+          <button class="date-apply" onclick="applyCustomRange()">Aplicar</button>
+        </div>
+      </details>
     </div>
   </div>
 
+  <!-- ═══ RESUMEN ═══ -->
+  <section class="sec" id="sec-resumen">
+    <h2 class="sec-title">Resumen</h2>
 
-  <!-- Tarjetas ETF -->
-  <div class="metric-section">
-    <div class="sec-label etf-label">ETFPESOV</div>
-    <div class="metric-row">
-      <div class="metric etf metric-hero"><div class="m-label">NAV</div><div class="m-value" id="m-nav">S/ 1.2847</div><div class="m-sub" id="m-nav-chg">▲ +0.32% vs día anterior</div></div>
-      <div class="metric etf"><div class="m-label">Duración mod.</div><div class="m-value" id="m-dur">4.82 a</div><div class="m-sub">años</div></div>
-      <div class="metric etf"><div class="m-label">YTM</div><div class="m-value" id="m-ytm">6.74%</div><div class="m-sub">yield to maturity</div></div>
-      <div class="metric etf"><div class="m-label">Cupón</div><div class="m-value" id="m-cup">5.80%</div><div class="m-sub">promedio</div></div>
-    </div>
-  </div>
+    <div class="cmp-grid" id="cmp-grid"></div>
 
-  <!-- Tarjetas Benchmark -->
-  <div class="metric-section">
-    <div class="sec-label bench-label">Benchmark</div>
-    <div class="metric-row">
-      <div class="metric bench"><div class="m-label">NAV Benchmark</div><div class="m-value" id="m-navb">S/ 1.2631</div><div class="m-sub neu">último</div></div>
-      <div class="metric bench"><div class="m-label">Duración mod.</div><div class="m-value" id="m-durb">4.91 a</div><div class="m-sub neu">años</div></div>
-      <div class="metric bench"><div class="m-label">YTM</div><div class="m-value" id="m-ytmb">6.51%</div><div class="m-sub neu">yield to maturity</div></div>
-      <div class="metric bench"><div class="m-label">Cupón</div><div class="m-value" id="m-cupb">5.60%</div><div class="m-sub neu">promedio</div></div>
-    </div>
-  </div>
-
-  <!-- Cuadro comparativo de retornos -->
-  <div class="grid-full">
-    <div class="card card-primary">
-      <div class="card-header">
-        <span class="card-title">Retornos al <span id="returns-date">—</span> — ETFPESOV vs Benchmark</span>
-      </div>
-      <div class="returns-wrap">
-        <table class="returns-table" aria-label="Retornos ETFPESOV vs Benchmark">
-          <thead>
-            <tr>
-              <th>Portafolio</th>
-              <th>1 día</th>
-              <th>1 mes</th>
-              <th>3 meses</th>
-              <th>6 meses</th>
-              <th>YTD</th>
-              <th>1 año</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr>
-              <td class="returns-name">ETFPESOV</td>
-              <td id="ret-etf-1d">—</td>
-              <td id="ret-etf-1m">—</td>
-              <td id="ret-etf-3m">—</td>
-              <td id="ret-etf-6m">—</td>
-              <td id="ret-etf-ytd">—</td>
-              <td id="ret-etf-1y">—</td>
-            </tr>
-            <tr>
-              <td class="returns-name">Benchmark</td>
-              <td id="ret-bench-1d">—</td>
-              <td id="ret-bench-1m">—</td>
-              <td id="ret-bench-3m">—</td>
-              <td id="ret-bench-6m">—</td>
-              <td id="ret-bench-ytd">—</td>
-              <td id="ret-bench-1y">—</td>
-            </tr>
-          </tbody>
-        </table>
-      </div>
-    </div>
-  </div>
-
-  <!-- Tarjetas de patrimonio y actividad -->
-  <div class="metric-section">
-    <div class="sec-label etf-label">Patrimonio y negociación</div>
-    <div class="metric-row">
-      <div class="metric etf"><div class="m-label">Patrimonio</div><div class="m-value" id="m-pat">—</div><div class="m-sub">último dato</div></div>
-      <div class="metric etf"><div class="m-label">Partícipes</div><div class="m-value" id="m-part">—</div><div class="m-sub">último dato</div></div>
-      <div class="metric etf"><div class="m-label">Volumen</div><div class="m-value" id="m-vol">—</div><div class="m-sub">último dato</div></div>
-      <div class="metric etf"><div class="m-label">Operaciones</div><div class="m-value" id="m-ops">—</div><div class="m-sub">último dato</div></div>
-    </div>
-  </div>
-
-  <!-- Tarjetas de tracking / ejecución -->
-  <div class="metric-section">
-    <div class="sec-label etf-label">Ejecución y tracking</div>
-    <div class="metric-row">
-      <div class="metric etf"><div class="m-label">TE 30 días</div><div class="m-value" id="m-te30">—</div><div class="m-sub">tracking error</div></div>
-      <div class="metric etf"><div class="m-label">TE 60 días</div><div class="m-value" id="m-te60">—</div><div class="m-sub">tracking error</div></div>
-      <div class="metric etf"><div class="m-label">TE 180 días</div><div class="m-value" id="m-te180">—</div><div class="m-sub">tracking error</div></div>
-      <div class="metric etf"><div class="m-label">TE 360 días</div><div class="m-value" id="m-te360">—</div><div class="m-sub">tracking error</div></div>
-    </div>
-    <div class="metric-row" style="margin-top:10px;">
-      <div class="metric etf"><div class="m-label">Slippage 30 días</div><div class="m-value" id="m-slip30">—</div><div class="m-sub">slippage</div></div>
-      <div class="metric etf"><div class="m-label">Slippage 60 días</div><div class="m-value" id="m-slip60">—</div><div class="m-sub">slippage</div></div>
-      <div class="metric etf"><div class="m-label">Slippage 180 días</div><div class="m-value" id="m-slip180">—</div><div class="m-sub">slippage</div></div>
-      <div class="metric etf"><div class="m-label">Slippage 360 días</div><div class="m-value" id="m-slip360">—</div><div class="m-sub">slippage</div></div>
-    </div>
-  </div>
-
-  <!-- Gráfico grande: retorno acumulado -->
-  <div class="grid-full">
-    <div class="card card-primary">
-      <div class="card-header"><span class="card-title">Retorno acumulado — ETFPESOV vs Benchmark</span></div>
-      <div class="legend">
-        <div class="legend-item"><div class="legend-dot" style="background:#1F4E79;"></div>ETFPESOV</div>
-        <div class="legend-item"><div class="legend-dot" style="background:#888780;border:1px dashed #888;"></div>Benchmark</div>
-      </div>
-      <div style="position:relative;width:100%;height:260px;">
-        <canvas id="acChart" role="img" aria-label="Retorno acumulado ETFPESOV vs Benchmark"></canvas>
-      </div>
-    </div>
-  </div>
-
-  <!-- Segundo gráfico grande: NAV y VWAP -->
-  <div class="grid-full">
-    <div class="card">
-      <div class="card-header"><span class="card-title">NAV vs VWAP</span></div>
-      <div class="legend">
-        <div class="legend-item"><div class="legend-dot" style="background:#1F4E79;"></div>NAV</div>
-        <div class="legend-item"><div class="legend-dot" style="background:#888780;"></div>VWAP</div>
-      </div>
-      <div style="position:relative;width:100%;height:260px;">
-        <canvas id="navVwapChart" role="img" aria-label="NAV y VWAP"></canvas>
-      </div>
-    </div>
-  </div>
-
-  <!-- Dislocation y Bid-Ask Spread -->
-  <div class="grid-2">
-    <div class="card">
-      <div class="card-header"><span class="card-title">Dislocation</span></div>
-      <div class="legend">
-        <div class="legend-item"><div class="legend-dot" style="background:#1F4E79;"></div>30 días</div>
-        <div class="legend-item"><div class="legend-dot" style="background:#888780;"></div>60 días</div>
-        <div class="legend-item"><div class="legend-dot" style="background:#BA7517;"></div>180 días</div>
-        <div class="legend-item"><div class="legend-dot" style="background:#7FA6C9;"></div>360 días</div>
-      </div>
-      <div style="position:relative;width:100%;height:260px;">
-        <canvas id="dislocationChart" role="img" aria-label="Dislocation de 30, 60, 180 y 360 días"></canvas>
-      </div>
-    </div>
-    <div class="card">
-      <div class="card-header"><span class="card-title">Bid-Ask Spread</span></div>
-      <div class="legend">
-        <div class="legend-item"><div class="legend-dot" style="background:#1F4E79;"></div>7 días</div>
-        <div class="legend-item"><div class="legend-dot" style="background:#888780;"></div>30 días</div>
-        <div class="legend-item"><div class="legend-dot" style="background:#BA7517;"></div>90 días</div>
-      </div>
-      <div style="position:relative;width:100%;height:260px;">
-        <canvas id="basChart" role="img" aria-label="Bid-Ask Spread de 7, 30 y 90 días"></canvas>
-      </div>
-    </div>
-  </div>
-
-  <!-- Cuarto gráfico grande: Drawdown -->
-  <div class="grid-full">
-    <div class="card">
-      <div class="card-header"><span class="card-title">Drawdown</span></div>
-      <div class="legend">
-        <div class="legend-item"><div class="legend-dot" style="background:#1F4E79;"></div>Drawdown</div>
-        <div class="legend-item"><div class="legend-dot" style="background:#BA7517;"></div>Maximum Drawdown</div>
-      </div>
-      <div style="position:relative;width:100%;height:260px;">
-        <canvas id="drawdownChart" role="img" aria-label="Drawdown y Maximum Drawdown"></canvas>
-      </div>
-    </div>
-  </div>
-
-  <!-- Gráficos pequeños: Cupón, YTM, Duración -->
-  <div class="grid-3">
-    <div class="card">
-      <div class="card-header"><span class="card-title">Cupón</span></div>
-      <div class="legend">
-        <div class="legend-item"><div class="legend-dot" style="background:#1F4E79;"></div>ETFPESOV</div>
-        <div class="legend-item"><div class="legend-dot" style="background:#888780;"></div>Benchmark</div>
-      </div>
-      <div style="position:relative;width:100%;height:180px;">
-        <canvas id="cupChart" role="img" aria-label="Cupón ETFPESOV vs Benchmark"></canvas>
-      </div>
-    </div>
-    <div class="card">
-      <div class="card-header"><span class="card-title">Yield to maturity</span></div>
-      <div class="legend">
-        <div class="legend-item"><div class="legend-dot" style="background:#1F4E79;"></div>ETFPESOV</div>
-        <div class="legend-item"><div class="legend-dot" style="background:#888780;"></div>Benchmark</div>
-      </div>
-      <div style="position:relative;width:100%;height:180px;">
-        <canvas id="ytmChart" role="img" aria-label="YTM ETFPESOV vs Benchmark"></canvas>
-      </div>
-    </div>
-    <div class="card">
-      <div class="card-header"><span class="card-title">Duración modificada</span></div>
-      <div class="legend">
-        <div class="legend-item"><div class="legend-dot" style="background:#1F4E79;"></div>ETFPESOV</div>
-        <div class="legend-item"><div class="legend-dot" style="background:#888780;"></div>Benchmark</div>
-      </div>
-      <div style="position:relative;width:100%;height:180px;">
-        <canvas id="durChart" role="img" aria-label="Duración ETFPESOV vs Benchmark"></canvas>
+    <div class="grid-full">
+      <div class="card card-primary">
+        <div class="card-header">
+          <span class="card-title">Retornos al <span id="returns-date">—</span> — ETFPESOV vs Benchmark</span>
+        </div>
+        <div class="returns-wrap">
+          <table class="returns-table" aria-label="Retornos ETFPESOV vs Benchmark">
+            <thead>
+              <tr>
+                <th>Portafolio</th>
+                <th>1 día</th>
+                <th>1 mes</th>
+                <th>3 meses</th>
+                <th>6 meses</th>
+                <th>YTD</th>
+                <th>1 año</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td class="returns-name">ETFPESOV</td>
+                <td id="ret-etf-1d">—</td><td id="ret-etf-1m">—</td><td id="ret-etf-3m">—</td>
+                <td id="ret-etf-6m">—</td><td id="ret-etf-ytd">—</td><td id="ret-etf-1y">—</td>
+              </tr>
+              <tr>
+                <td class="returns-name">Benchmark</td>
+                <td id="ret-bench-1d">—</td><td id="ret-bench-1m">—</td><td id="ret-bench-3m">—</td>
+                <td id="ret-bench-6m">—</td><td id="ret-bench-ytd">—</td><td id="ret-bench-1y">—</td>
+              </tr>
+              <tr class="returns-excess">
+                <td class="returns-name">Exceso vs benchmark</td>
+                <td id="ret-exc-1d">—</td><td id="ret-exc-1m">—</td><td id="ret-exc-3m">—</td>
+                <td id="ret-exc-6m">—</td><td id="ret-exc-ytd">—</td><td id="ret-exc-1y">—</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
       </div>
     </div>
 
-  </div>
+    <div class="metric-section">
+      <div class="sec-label etf-label">Patrimonio y negociación</div>
+      <div class="metric-row">
+        <div class="metric etf"><div class="m-label">Patrimonio</div><div class="m-value" id="m-pat">—</div><div class="m-sub" id="m-pat-sub">último dato</div></div>
+        <div class="metric etf"><div class="m-label">Partícipes</div><div class="m-value" id="m-part">—</div><div class="m-sub">último dato</div></div>
+        <div class="metric etf"><div class="m-label">Volumen</div><div class="m-value" id="m-vol">—</div><div class="m-sub" id="m-vol-sub">último dato</div></div>
+        <div class="metric etf"><div class="m-label">Operaciones</div><div class="m-value" id="m-ops">—</div><div class="m-sub">último dato</div></div>
+      </div>
+    </div>
 
-  <!-- Segunda fila: Patrimonio/Partícipes y Volumen/Operaciones -->
-  <div class="grid-2">
-    <div class="card">
-      <div class="card-header"><span class="card-title">Patrimonio y partícipes</span></div>
-      <div class="legend">
-        <div class="legend-item"><div class="legend-dot" style="background:#1F4E79;"></div>Patrimonio</div>
-        <div class="legend-item"><div class="legend-dot" style="background:#888780;"></div>Partícipes</div>
+    <div class="metric-section">
+      <div class="sec-label etf-label">Ejecución y tracking</div>
+      <div class="metric-row">
+        <div class="metric etf"><div class="m-label">TE 30 días</div><div class="m-value" id="m-te30">—</div><div class="m-sub">tracking error</div></div>
+        <div class="metric etf"><div class="m-label">TE 60 días</div><div class="m-value" id="m-te60">—</div><div class="m-sub">tracking error</div></div>
+        <div class="metric etf"><div class="m-label">TE 180 días</div><div class="m-value" id="m-te180">—</div><div class="m-sub">tracking error</div></div>
+        <div class="metric etf"><div class="m-label">TE 360 días</div><div class="m-value" id="m-te360">—</div><div class="m-sub">tracking error</div></div>
       </div>
-      <div style="position:relative;width:100%;height:200px;">
-        <canvas id="patChart" role="img" aria-label="Patrimonio y partícipes de ETFPESOV"></canvas>
-      </div>
-    </div>
-    <div class="card">
-      <div class="card-header"><span class="card-title">Volumen y Operaciones</span></div>
-      <div class="legend">
-        <div class="legend-item"><div class="legend-dot" style="background:#1F4E79;"></div>Volumen</div>
-        <div class="legend-item"><div class="legend-dot" style="background:#888780;"></div>Operaciones</div>
-      </div>
-      <div style="position:relative;width:100%;height:200px;">
-        <canvas id="volOpsChart" role="img" aria-label="Volumen y Operaciones"></canvas>
+      <div class="metric-row">
+        <div class="metric etf"><div class="m-label">Slippage 30 días</div><div class="m-value" id="m-slip30">—</div><div class="m-sub">slippage</div></div>
+        <div class="metric etf"><div class="m-label">Slippage 60 días</div><div class="m-value" id="m-slip60">—</div><div class="m-sub">slippage</div></div>
+        <div class="metric etf"><div class="m-label">Slippage 180 días</div><div class="m-value" id="m-slip180">—</div><div class="m-sub">slippage</div></div>
+        <div class="metric etf"><div class="m-label">Slippage 360 días</div><div class="m-value" id="m-slip360">—</div><div class="m-sub">slippage</div></div>
       </div>
     </div>
-  </div>
+  </section>
 
-  <!-- Tracking Error — gráfico grande con las cuatro ventanas -->
-  <div class="grid-full">
-    <div class="card">
-      <div class="card-header"><span class="card-title">Tracking Error</span></div>
-      <div class="legend">
-        <div class="legend-item"><div class="legend-dot" style="background:#1F4E79;"></div>30 días</div>
-        <div class="legend-item"><div class="legend-dot" style="background:#888780;"></div>60 días</div>
-        <div class="legend-item"><div class="legend-dot" style="background:#BA7517;"></div>180 días</div>
-        <div class="legend-item"><div class="legend-dot" style="background:#7FA6C9;"></div>360 días</div>
-      </div>
-      <div style="position:relative;width:100%;height:260px;">
-        <canvas id="teChart" role="img" aria-label="Tracking Error de 30, 60, 180 y 360 días"></canvas>
-      </div>
-    </div>
-  </div>
+  <!-- ═══ RENDIMIENTO ═══ -->
+  <section class="sec" id="sec-rendimiento">
+    <h2 class="sec-title">Rendimiento</h2>
+    <div class="grid-full"><div data-chart="ac"></div></div>
+    <div class="grid-full"><div data-chart="navVwap"></div></div>
+    <div class="grid-full"><div data-chart="drawdown"></div></div>
+  </section>
 
-  <!-- Slippage — cuatro ventanas en 2x2 -->
-  <div class="grid-2">
-    <div class="card">
-      <div class="card-header"><span class="card-title">Slippage 30 días</span></div>
-      <div class="legend">
-        <div class="legend-item"><div class="legend-dot" style="background:#1F4E79;"></div>Slippage</div>
-        <div class="legend-item"><div class="legend-dot" style="background:#888780;"></div>Media histórica</div>
-      </div>
-      <div style="position:relative;width:100%;height:200px;">
-        <canvas id="slip30Chart" role="img" aria-label="Slippage 30 días y media histórica"></canvas>
-      </div>
+  <!-- ═══ CARTERA ═══ -->
+  <section class="sec" id="sec-cartera">
+    <h2 class="sec-title">Cartera</h2>
+    <div class="grid-3">
+      <div data-chart="dur"></div>
+      <div data-chart="ytm"></div>
+      <div data-chart="cup"></div>
     </div>
-    <div class="card">
-      <div class="card-header"><span class="card-title">Slippage 60 días</span></div>
-      <div class="legend">
-        <div class="legend-item"><div class="legend-dot" style="background:#1F4E79;"></div>Slippage</div>
-        <div class="legend-item"><div class="legend-dot" style="background:#888780;"></div>Media histórica</div>
-      </div>
-      <div style="position:relative;width:100%;height:200px;">
-        <canvas id="slip60Chart" role="img" aria-label="Slippage 60 días y media histórica"></canvas>
-      </div>
-    </div>
-  </div>
+    <div class="grid-full"><div data-chart="pat"></div></div>
+  </section>
 
-  <div class="grid-2">
-    <div class="card">
-      <div class="card-header"><span class="card-title">Slippage 180 días</span></div>
-      <div class="legend">
-        <div class="legend-item"><div class="legend-dot" style="background:#1F4E79;"></div>Slippage</div>
-        <div class="legend-item"><div class="legend-dot" style="background:#888780;"></div>Media histórica</div>
-      </div>
-      <div style="position:relative;width:100%;height:200px;">
-        <canvas id="slip180Chart" role="img" aria-label="Slippage 180 días y media histórica"></canvas>
-      </div>
+  <!-- ═══ NEGOCIACIÓN ═══ -->
+  <section class="sec" id="sec-negociacion">
+    <h2 class="sec-title">Negociación</h2>
+    <div class="grid-2">
+      <div data-chart="volOps"></div>
+      <div data-chart="volMedian"></div>
     </div>
-    <div class="card">
-      <div class="card-header"><span class="card-title">Slippage 360 días</span></div>
-      <div class="legend">
-        <div class="legend-item"><div class="legend-dot" style="background:#1F4E79;"></div>Slippage</div>
-        <div class="legend-item"><div class="legend-dot" style="background:#888780;"></div>Media histórica</div>
-      </div>
-      <div style="position:relative;width:100%;height:200px;">
-        <canvas id="slip360Chart" role="img" aria-label="Slippage 360 días y media histórica"></canvas>
-      </div>
+    <div class="grid-2">
+      <div data-chart="dislocation"></div>
+      <div data-chart="bas"></div>
     </div>
-  </div>
+  </section>
 
-  <!-- Gráfico final: Vol Mediana -->
-  <div class="grid-full">
-    <div class="card">
-      <div class="card-header"><span class="card-title">Volumen Mediana</span></div>
-      <div class="legend">
-        <div class="legend-item"><div class="legend-dot" style="background:#1F4E79;"></div>30 días</div>
-        <div class="legend-item"><div class="legend-dot" style="background:#888780;"></div>60 días</div>
-        <div class="legend-item"><div class="legend-dot" style="background:#BA7517;"></div>180 días</div>
-        <div class="legend-item"><div class="legend-dot" style="background:#7FA6C9;"></div>360 días</div>
-      </div>
-      <div style="position:relative;width:100%;height:260px;">
-        <canvas id="volMedianChart" role="img" aria-label="Vol Mediana de 30, 60, 180 y 360 días"></canvas>
-      </div>
+  <!-- ═══ RIESGO Y EJECUCIÓN ═══ -->
+  <section class="sec" id="sec-riesgo">
+    <h2 class="sec-title">Riesgo y ejecución</h2>
+    <div class="grid-full"><div data-chart="te"></div></div>
+    <div class="grid-2">
+      <div data-chart="slip30"></div>
+      <div data-chart="slip60"></div>
+      <div data-chart="slip180"></div>
+      <div data-chart="slip360"></div>
     </div>
-  </div>
+  </section>
 
   <div class="footer">
     <p>ETFPESOV · Dashboard de gestión</p>
-    <p>Generado el <span id="gen-date"></span></p>
+    <p>Datos al <span id="gen-date">—</span></p>
   </div>
 
 </div>
@@ -514,17 +424,62 @@
   }
 </script>
 <script>
-document.getElementById('gen-date').textContent = new Date().toLocaleDateString('es-PE', {year:'numeric',month:'long',day:'numeric'});
+// ══════════════════════════════════════════════════════════════════
+//  Utilidades de formato y tema
+// ══════════════════════════════════════════════════════════════════
+const MONTHS = ['ene','feb','mar','abr','may','jun','jul','ago','sep','oct','nov','dic'];
+const cssv  = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+const col   = t => cssv('--c-' + t);
+const alpha = (hex, a) => {
+  let h = hex.replace('#', ''); if (h.length === 3) h = h.split('').map(c => c + c).join('');
+  const n = parseInt(h, 16); return `rgba(${(n >> 16) & 255},${(n >> 8) & 255},${n & 255},${a})`;
+};
+const isNum = v => v !== null && v !== undefined && v !== '' && Number.isFinite(Number(v));
+const signed = (v, dec) => (v > 0 ? '+' : '') + v.toFixed(dec);
 
-// ── Insignia de estado de los datos (ejemplo vs. cargados) ────────
+function fmtCompact(v) {
+  const a = Math.abs(v);
+  if (a >= 1e6) return (v / 1e6).toFixed(1) + ' M';
+  if (a >= 1e4) return (v / 1e3).toFixed(0) + ' K';
+  if (a >= 1e3) return (v / 1e3).toFixed(1) + ' K';
+  return Math.round(v).toLocaleString('es-PE');
+}
+const FMT = {
+  pct:     { tip: v => v.toFixed(2) + '%',          tick: v => v.toFixed(2) + '%' },
+  pctS:    { tip: v => signed(v, 2) + '%',          tick: v => v.toFixed(1) + '%' },
+  nav:     { tip: v => 'S/ ' + v.toFixed(4),        tick: v => v.toFixed(3) },
+  years:   { tip: v => v.toFixed(2) + ' a',         tick: v => v.toFixed(2) },
+  int:     { tip: v => Math.round(v).toLocaleString('es-PE'), tick: v => Math.round(v).toLocaleString('es-PE') },
+  compact: { tip: v => Math.round(v).toLocaleString('es-PE'), tick: fmtCompact },
+  money:   { tip: v => 'S/ ' + Math.round(v).toLocaleString('es-PE'), tick: v => 'S/ ' + fmtCompact(v) }
+};
+
+function formatDashboardDate(dateKey) {
+  if (!dateKey) return '—';
+  const parts = dateKey.split('-');
+  if (parts.length !== 3) return dateKey;
+  return `${parts[2]}/${parts[1]}/${parts[0]}`;
+}
+
+// ── Estado de los datos (ejemplo vs. cargados) ────────────────────
 function setDataBadge(isSample) {
   const b = document.getElementById('data-badge');
   if (!b) return;
   b.textContent = isSample ? 'Datos de ejemplo' : 'NAV actualizado';
   b.className = 'badge ' + (isSample ? 'badge-amber' : 'badge-green');
 }
+function setStatus(text, state, detail) {
+  document.getElementById('status-text').textContent = text;
+  document.getElementById('status-dot').className = 'dot' + (state === 'warn' ? ' warn' : state === 'err' ? ' err' : '');
+  const det = document.getElementById('status-details');
+  if (detail) { document.getElementById('status-detail').textContent = detail; det.hidden = false; }
+  else { det.hidden = true; det.open = false; }
+}
+function showDropzone(show) { document.getElementById('dropzone').hidden = !show; }
 
-// ── Datos de ejemplo ──────────────────────────────────────────────
+// ══════════════════════════════════════════════════════════════════
+//  Datos de ejemplo
+// ══════════════════════════════════════════════════════════════════
 function genDates(n) {
   const d = []; let cur = new Date('2024-01-02');
   while (d.length < n) { const day = cur.getDay(); if (day!==0&&day!==6) d.push(cur.toISOString().slice(0,10)); cur.setDate(cur.getDate()+1); }
@@ -585,9 +540,12 @@ let RANGE = '1M';
 let CUSTOM_FROM = '';
 let CUSTOM_TO = '';
 let charts = {};
-let VIS_DATES = [];   // fechas completas del rango visible (para los tooltips)
+let VIS_DATES = [];        // fechas completas del rango visible
+const HIDDEN = {};         // series ocultas por el usuario en la leyenda: { chartId: Set(label) }
 
-// ── Slice por rango ───────────────────────────────────────────────
+// ══════════════════════════════════════════════════════════════════
+//  Rangos
+// ══════════════════════════════════════════════════════════════════
 function sliceData(d) {
   let indices = [];
   if (RANGE === 'CUSTOM' && CUSTOM_FROM && CUSTOM_TO) {
@@ -626,7 +584,6 @@ function ytdCount(dates) {
 // Rebasa una serie de retorno acumulado (%) para que arranque en 0 al inicio del rango:
 // (1 + r_t) / (1 + r_0) - 1
 function rebasePct(arr) {
-  const isNum = v => v !== null && v !== undefined && v !== '' && Number.isFinite(Number(v));
   const first = arr.find(isNum);
   if (first === undefined) return arr.map(() => null);
   const base = 1 + Number(first) / 100;
@@ -634,41 +591,319 @@ function rebasePct(arr) {
   return arr.map(v => isNum(v) ? parseFloat((((1 + Number(v) / 100) / base - 1) * 100).toFixed(4)) : null);
 }
 
-// ── Etiquetas eje X ───────────────────────────────────────────────
-function fmtLabel(dates) {
-  if (dates.length <= 30) return dates.map(d => d.slice(5));
-  if (dates.length <= 90) return dates.map((d,i) => i%5===0 ? d.slice(5) : '');
-  if (dates.length <= 250) return dates.map((d,i) => i%10===0 ? d.slice(0,7) : '');
-  return dates.map((d,i) => i%20===0 ? d.slice(0,7) : '');
-}
-
-// Título del tooltip: fecha completa del punto (las etiquetas del eje están espaciadas y casi todas vacías).
-const tipTitle = items => (items && items.length) ? formatDashboardDate(VIS_DATES[items[0].dataIndex]) : '';
-
-// ── Opciones base Chart.js ────────────────────────────────────────
-const optsBase = (cbY) => ({
-  responsive: true, maintainAspectRatio: false,
-  plugins: { legend:{display:false}, tooltip:{mode:'index',intersect:false,callbacks:{title:tipTitle}} },
-  elements: { point:{radius:0} },
-  scales: {
-    x: { ticks:{ font:{size:10}, autoSkip:false, maxRotation:45, minRotation:45, color:'#888',
-          callback: function(val,i){ const lbl=this.getLabelForValue(i); return lbl||null; }
-        }, grid:{display:false} },
-    y: { ticks:{ font:{size:10}, color:'#888', callback: cbY||undefined }, grid:{color:'rgba(128,128,128,0.08)'} }
-  }
-});
-
-// ── Render ────────────────────────────────────────────────────────
-function destroyAll() { Object.values(charts).forEach(c=>{try{c.destroy()}catch(e){}}); charts={}; }
-
 function historicalMean(arr) {
-  const vals = (arr || [])
-    .filter(v => v !== null && v !== undefined && v !== '' && Number.isFinite(Number(v)))
-    .map(Number);
+  const vals = (arr || []).filter(isNum).map(Number);
   if (!vals.length) return null;
   return vals.reduce((a,b) => a + b, 0) / vals.length;
 }
 
+// ══════════════════════════════════════════════════════════════════
+//  Definición de los gráficos (tarjeta + leyenda + canvas se generan desde aquí)
+//    color: 'etf' | 'bench' | 'amber' | 'red' | 'w1'..'w4'   (ver variables --c-*)
+// ══════════════════════════════════════════════════════════════════
+const slipSpec = (n, color) => ({
+  title: 'Slippage ' + n + ' días', h: 200, fmt: 'pct', group: 'slip',
+  series: [
+    { key: 'slip' + n, label: 'Slippage', color },
+    { mean: 'slip' + n, label: 'Media histórica', color: 'bench', dash: [5, 4], width: 1.2 }
+  ]
+});
+
+const CHARTS = {
+  ac: { title: 'Retorno acumulado — ETFPESOV vs Benchmark', primary: true, h: 280, fmt: 'pctS',
+        diff: { unit: ' pp', dec: 2 },
+        series: [
+          { key: 'etf_ac',   label: 'ETFPESOV',  color: 'etf',   width: 2.2, xf: rebasePct },
+          { key: 'bench_ac', label: 'Benchmark', color: 'bench', width: 1.6, dash: [5, 4], xf: rebasePct }
+        ] },
+  navVwap: { title: 'NAV vs VWAP', h: 260, fmt: 'nav',
+        series: [
+          { key: 'nav',  label: 'NAV',  color: 'etf', width: 1.9 },
+          { key: 'vwap', label: 'VWAP', color: 'amber', width: 1.5, dash: [5, 4] }
+        ] },
+  drawdown: { title: 'Drawdown', h: 260, fmt: 'pct', yMax: 0,
+        series: [
+          { key: 'drawdown',        label: 'Drawdown',         color: 'red', width: 1.8, fill: true },
+          { key: 'maximumDrawdown', label: 'Maximum Drawdown', color: 'amber', width: 1.6, dash: [5, 4] }
+        ] },
+  dur: { title: 'Duración modificada', h: 200, fmt: 'years', diff: { unit: ' a', dec: 2 },
+        series: [
+          { key: 'dur',  label: 'ETFPESOV',  color: 'etf' },
+          { key: 'durb', label: 'Benchmark', color: 'bench', dash: [5, 4] }
+        ] },
+  ytm: { title: 'Yield to maturity', h: 200, fmt: 'pct', diff: { unit: ' pp', dec: 2 },
+        series: [
+          { key: 'ytm',  label: 'ETFPESOV',  color: 'etf' },
+          { key: 'ytmb', label: 'Benchmark', color: 'bench', dash: [5, 4] }
+        ] },
+  cup: { title: 'Cupón', h: 200, fmt: 'pct', diff: { unit: ' pp', dec: 2 },
+        series: [
+          { key: 'cup',  label: 'ETFPESOV',  color: 'etf' },
+          { key: 'cupb', label: 'Benchmark', color: 'bench', dash: [5, 4] }
+        ] },
+  pat: { title: 'Patrimonio y partícipes', h: 240, dual: true,
+        axes: { y: { fmt: 'money' }, y2: { fmt: 'int', right: true } },
+        series: [
+          { key: 'patrimonio', label: 'Patrimonio', color: 'etf',   axis: 'y',  width: 1.8 },
+          { key: 'participes', label: 'Partícipes', color: 'amber', axis: 'y2', width: 1.6 }
+        ] },
+  volOps: { title: 'Volumen y operaciones', h: 240, dual: true, bar: true,
+        axes: { y: { fmt: 'compact' }, y2: { fmt: 'int', right: true } },
+        series: [
+          { key: 'volumen',     label: 'Volumen',     color: 'etf',   axis: 'y',  type: 'bar', order: 2 },
+          { key: 'operaciones', label: 'Operaciones', color: 'amber', axis: 'y2', type: 'line', order: 1, width: 1.6 }
+        ] },
+  volMedian: { title: 'Volumen mediana', h: 240, fmt: 'compact',
+        series: [
+          { key: 'volmed30',  label: '30 días',  color: 'w1', width: 1.8 },
+          { key: 'volmed60',  label: '60 días',  color: 'w2' },
+          { key: 'volmed180', label: '180 días', color: 'w3' },
+          { key: 'volmed360', label: '360 días', color: 'w4' }
+        ] },
+  dislocation: { title: 'Dislocation', h: 260, fmt: 'pct',
+        series: [
+          { key: 'dis30',  label: '30 días',  color: 'w1', width: 1.8 },
+          { key: 'dis60',  label: '60 días',  color: 'w2' },
+          { key: 'dis180', label: '180 días', color: 'w3' },
+          { key: 'dis360', label: '360 días', color: 'w4' }
+        ] },
+  bas: { title: 'Bid-Ask Spread', h: 260, fmt: 'pct',
+        series: [
+          { key: 'bas7',  label: '7 días',  color: 'w1', width: 1.8 },
+          { key: 'bas30', label: '30 días', color: 'w2' },
+          { key: 'bas90', label: '90 días', color: 'w3' }
+        ] },
+  te: { title: 'Tracking error', h: 280, fmt: 'pct',
+        series: [
+          { key: 'te30',  label: '30 días',  color: 'w1', width: 1.8 },
+          { key: 'te60',  label: '60 días',  color: 'w2' },
+          { key: 'te180', label: '180 días', color: 'w3' },
+          { key: 'te360', label: '360 días', color: 'w4' }
+        ] },
+  slip30: slipSpec(30, 'w1'),
+  slip60: slipSpec(60, 'w2'),
+  slip180: slipSpec(180, 'w3'),
+  slip360: slipSpec(360, 'w4')
+};
+const GROUPS = { slip: ['slip30', 'slip60', 'slip180', 'slip360'] };   // gráficos que comparten eje Y
+
+function axesOf(spec) { return spec.axes || { y: { fmt: spec.fmt } }; }
+
+// Construye una vez la tarjeta de cada gráfico: título, leyenda interactiva y canvas.
+function buildCards() {
+  Object.entries(CHARTS).forEach(([id, spec]) => {
+    const host = document.querySelector(`[data-chart="${id}"]`);
+    if (!host) return;
+    host.className = 'card' + (spec.primary ? ' card-primary' : '');
+    const legend = spec.series.map((s, i) => {
+      const cls = s.type === 'bar' ? 'sw bar' : (s.dash ? 'sw dash' : 'sw');
+      return `<button type="button" class="lg" data-id="${id}" data-i="${i}" aria-pressed="true" title="Clic para ocultar o mostrar">` +
+             `<span class="${cls}" style="--sw:var(--c-${s.color})"></span><span>${s.label}</span><span class="lg-val"></span></button>`;
+    }).join('');
+    host.innerHTML =
+      `<div class="card-header"><span class="card-title">${spec.title}</span></div>` +
+      `<div class="legend" role="group" aria-label="Series de ${spec.title}">${legend}</div>` +
+      `<div class="chart-wrap" style="height:${spec.h}px"><canvas id="c-${id}" role="img" aria-label="${spec.title}"></canvas>` +
+      `<div class="empty-msg">Sin datos para este rango</div></div>`;
+  });
+}
+
+// Mostrar / ocultar series desde la leyenda
+document.addEventListener('click', e => {
+  const b = e.target.closest('.lg');
+  if (!b) return;
+  const id = b.dataset.id, i = Number(b.dataset.i), ch = charts[id];
+  if (!ch) return;
+  const wasVisible = ch.isDatasetVisible(i);
+  ch.setDatasetVisibility(i, !wasVisible);
+  ch.update();
+  const label = CHARTS[id].series[i].label;
+  const set = HIDDEN[id] || (HIDDEN[id] = new Set());
+  if (wasVisible) set.add(label); else set.delete(label);
+  b.classList.toggle('off', wasVisible);
+  b.setAttribute('aria-pressed', String(!wasVisible));
+});
+
+// ══════════════════════════════════════════════════════════════════
+//  Eje X: ticks en inicio de mes (rangos largos) o espaciados (rangos cortos)
+// ══════════════════════════════════════════════════════════════════
+function fmtTick(iso) {
+  if (!iso) return '';
+  const y = iso.slice(2, 4), m = Number(iso.slice(5, 7)) - 1, d = Number(iso.slice(8, 10));
+  const span = VIS_DATES.length ? (Date.parse(VIS_DATES[VIS_DATES.length - 1]) - Date.parse(VIS_DATES[0])) / 864e5 : 0;
+  return span > 100 ? `${MONTHS[m]} ${y}` : `${d} ${MONTHS[m]}`;
+}
+function buildXTicks(scale) {
+  const n = VIS_DATES.length;
+  if (!n) return;
+  const width = scale.width || scale.chart.width || 600;
+  const maxT = Math.max(3, Math.floor(width / 76));
+  const span = (Date.parse(VIS_DATES[n - 1]) - Date.parse(VIS_DATES[0])) / 864e5;
+  let idx = [];
+  if (span > 100) {
+    let prev = '';
+    VIS_DATES.forEach((d, i) => { const m = d.slice(0, 7); if (m !== prev) { idx.push(i); prev = m; } });
+    const step = Math.ceil(idx.length / maxT);
+    idx = idx.filter((_, k) => k % step === 0);
+  } else {
+    const step = Math.max(1, Math.round(n / maxT));
+    for (let i = 0; i < n; i += step) idx.push(i);
+  }
+  scale.ticks = idx.map(i => ({ value: i }));
+}
+
+// Línea vertical que acompaña al cursor
+const crosshair = {
+  id: 'crosshair',
+  afterDatasetsDraw(chart) {
+    const act = chart.tooltip && chart.tooltip.getActiveElements ? chart.tooltip.getActiveElements() : [];
+    if (!act || !act.length) return;
+    const x = act[0].element.x, area = chart.chartArea, ctx = chart.ctx;
+    ctx.save(); ctx.beginPath(); ctx.moveTo(x, area.top); ctx.lineTo(x, area.bottom);
+    ctx.lineWidth = 1; ctx.strokeStyle = chart.options.plugins.crosshair.color; ctx.globalAlpha = 0.45; ctx.stroke(); ctx.restore();
+  }
+};
+
+// Rango Y común para los gráficos de un mismo grupo (para poder compararlos)
+function groupRanges(d) {
+  const out = {};
+  Object.entries(GROUPS).forEach(([g, ids]) => {
+    let lo = Infinity, hi = -Infinity;
+    ids.forEach(id => CHARTS[id].series.forEach(s => {
+      const arr = s.mean ? [historicalMean(DATA[s.mean])] : d[s.key] || [];
+      arr.filter(isNum).forEach(v => { lo = Math.min(lo, Number(v)); hi = Math.max(hi, Number(v)); });
+    }));
+    if (Number.isFinite(lo) && Number.isFinite(hi)) { const pad = (hi - lo) * 0.08 || 0.05; out[g] = { min: lo - pad, max: hi + pad }; }
+  });
+  return out;
+}
+
+// ══════════════════════════════════════════════════════════════════
+//  Render de un gráfico
+// ══════════════════════════════════════════════════════════════════
+function destroyAll() { Object.values(charts).forEach(c=>{try{c.destroy()}catch(e){}}); charts={}; }
+
+function renderChart(id, spec, d, ranges) {
+  const host = document.querySelector(`[data-chart="${id}"]`);
+  if (!host) return;
+  const wrap = host.querySelector('.chart-wrap');
+  const canvas = document.getElementById('c-' + id);
+  const axes = axesOf(spec);
+  const n = d.DATES.length;
+  const hiddenSet = HIDDEN[id] || new Set();
+
+  const plotted = spec.series.map(s => {
+    const raw = s.mean ? Array(n).fill(historicalMean(DATA[s.mean])) : (d[s.key] || []);
+    return s.xf ? s.xf(raw) : raw;
+  });
+  const lastOf = arr => { for (let i = arr.length - 1; i >= 0; i--) if (isNum(arr[i])) return Number(arr[i]); return null; };
+  const axisFmt = axisId => FMT[(axes[axisId || 'y'] || axes.y).fmt];
+
+  // Leyenda: valor más reciente de cada serie + estado (oculta / visible)
+  const buttons = host.querySelectorAll('.lg');
+  const summary = [];
+  spec.series.forEach((s, i) => {
+    const v = lastOf(plotted[i]);
+    const txt = v === null ? '—' : axisFmt(s.axis).tip(v);
+    const b = buttons[i];
+    if (b) {
+      b.querySelector('.lg-val').textContent = v === null ? '' : txt;   // sin dato: no se muestra nada
+      b.classList.toggle('off', hiddenSet.has(s.label));
+      b.setAttribute('aria-pressed', String(!hiddenSet.has(s.label)));
+    }
+    summary.push(`${s.label}: ${txt}`);
+  });
+  canvas.setAttribute('aria-label', `${spec.title}. Último valor — ${summary.join('; ')}`);
+
+  // Sin datos (columna ausente o vacía en el rango): mensaje en vez de gráfico
+  const empty = !spec.series.some((s, i) => !s.mean && plotted[i].some(isNum));
+  wrap.classList.toggle('empty', empty);
+  if (empty) return;
+
+  const datasets = spec.series.map((s, i) => {
+    const c = col(s.color);
+    const isBar = s.type === 'bar';
+    return {
+      label: s.label, data: plotted[i], type: s.type, yAxisID: s.axis || 'y', order: s.order,
+      borderColor: c, borderWidth: isBar ? 0 : (s.width || 1.6), borderDash: s.dash || [],
+      backgroundColor: isBar ? alpha(c, 0.55) : (s.fill ? alpha(c, 0.14) : c),
+      fill: !!s.fill, tension: 0, pointRadius: 0, pointHoverRadius: 3.5, spanGaps: false,
+      maxBarThickness: 14, barPercentage: 0.85, categoryPercentage: 1, hidden: hiddenSet.has(s.label)
+    };
+  });
+
+  const tickColor = col('tick'), gridColor = col('grid');
+  const scales = {
+    x: { grid: { display: false }, border: { color: gridColor },
+         ticks: { autoSkip: false, maxRotation: 0, minRotation: 0, color: tickColor, font: { size: 11 },
+                  callback: v => fmtTick(VIS_DATES[v]) },
+         afterBuildTicks: buildXTicks }
+  };
+  Object.entries(axes).forEach(([axisId, a]) => {
+    const seriesColor = spec.dual ? col(spec.series.find(s => (s.axis || 'y') === axisId).color) : tickColor;
+    scales[axisId] = {
+      position: a.right ? 'right' : 'left',
+      border: { display: false },
+      grid: a.right ? { drawOnChartArea: false } : { color: gridColor },
+      ticks: { color: seriesColor, font: { size: 11 }, callback: v => FMT[a.fmt].tick(Number(v)) }
+    };
+  });
+  if (spec.yMax !== undefined) scales.y.max = spec.yMax;
+  // Rango común del grupo (como "sugerido": todos los gráficos del grupo redondean igual y los ticks quedan limpios)
+  if (spec.group && ranges[spec.group]) { scales.y.suggestedMin = ranges[spec.group].min; scales.y.suggestedMax = ranges[spec.group].max; }
+
+  charts[id] = new Chart(canvas, {
+    type: spec.bar ? 'bar' : 'line',
+    data: { labels: d.DATES, datasets },
+    plugins: [crosshair],
+    options: {
+      responsive: true, maintainAspectRatio: false, animation: false,
+      interaction: { mode: 'index', intersect: false },
+      elements: { point: { radius: 0 } },
+      plugins: {
+        legend: { display: false },
+        crosshair: { color: tickColor },
+        tooltip: {
+          mode: 'index', intersect: false, itemSort: (a, b) => a.datasetIndex - b.datasetIndex,
+          callbacks: {
+            title: items => items.length ? formatDashboardDate(items[0].label) : '',
+            label: ctx => {
+              const v = ctx.parsed.y;
+              return ' ' + ctx.dataset.label + ': ' + (isNum(v) ? axisFmt(ctx.dataset.yAxisID).tip(Number(v)) : '—');
+            },
+            afterBody: spec.diff ? items => {
+              const a = items.find(x => x.datasetIndex === 0), b = items.find(x => x.datasetIndex === 1);
+              if (a && b && isNum(a.parsed.y) && isNum(b.parsed.y)) {
+                return 'Diferencia: ' + signed(a.parsed.y - b.parsed.y, spec.diff.dec) + spec.diff.unit;
+              }
+              return '';
+            } : undefined
+          }
+        }
+      },
+      scales
+    }
+  });
+}
+
+function renderCharts() {
+  destroyAll();
+  const d = sliceData(DATA);
+  VIS_DATES = d.DATES;
+  const ranges = groupRanges(d);
+  Object.entries(CHARTS).forEach(([id, spec]) => renderChart(id, spec, d, ranges));
+
+  updateKPIs(d);
+  const visibleEndDate = d.DATES && d.DATES.length ? d.DATES[d.DATES.length - 1] : null;
+  updateReturnsTable(visibleEndDate);
+  document.getElementById('gen-date').textContent = formatDashboardDate(DATA.DATES[DATA.DATES.length - 1]) + (SAMPLE ? ' (ejemplo)' : '');
+}
+
+let SAMPLE = true;
+
+// ══════════════════════════════════════════════════════════════════
+//  Retornos
+// ══════════════════════════════════════════════════════════════════
 function trailingReturnAtDate(values, dates, months, endDateKey) {
   if (!Array.isArray(values) || !Array.isArray(dates) || !values.length || !dates.length || !endDateKey) return null;
 
@@ -802,207 +1037,56 @@ function setReturnCell(id, value) {
   el.className = 'returns-value ' + (value > 0 ? 'pos' : value < 0 ? 'neg' : '');
 }
 
-function formatDashboardDate(dateKey) {
-  if (!dateKey) return '—';
-  const parts = dateKey.split('-');
-  if (parts.length !== 3) return dateKey;
-  return `${parts[2]}/${parts[1]}/${parts[0]}`;
+// Exceso de retorno = ETFPESOV − Benchmark, en puntos porcentuales
+function setExcessCell(id, etf, bench) {
+  const el = document.getElementById(id);
+  if (!el) return;
+  if (etf === null || bench === null || !Number.isFinite(etf) || !Number.isFinite(bench)) {
+    el.textContent = '—'; el.className = ''; return;
+  }
+  const v = etf - bench;
+  el.textContent = signed(v, 2) + ' pp';
+  el.className = 'returns-value ' + (v > 0 ? 'pos' : v < 0 ? 'neg' : '');
 }
 
 function updateReturnsTable(endDateKey) {
   const titleDate = document.getElementById('returns-date');
   if (titleDate) titleDate.textContent = formatDashboardDate(endDateKey);
 
-  setReturnCell('ret-etf-1d', oneDayReturnAtDate(DATA.nav, DATA.DATES, endDateKey));
-  setReturnCell('ret-bench-1d', oneDayReturnAtDate(DATA.navb, DATA.DATES, endDateKey));
-
   const horizons = [
-    { months: 1, etf: 'ret-etf-1m', bench: 'ret-bench-1m' },
-    { months: 3, etf: 'ret-etf-3m', bench: 'ret-bench-3m' },
-    { months: 6, etf: 'ret-etf-6m', bench: 'ret-bench-6m' },
-    { months: 12, etf: 'ret-etf-1y', bench: 'ret-bench-1y' }
+    { k: '1d',  f: v => oneDayReturnAtDate(v, DATA.DATES, endDateKey) },
+    { k: '1m',  f: v => trailingReturnAtDate(v, DATA.DATES, 1, endDateKey) },
+    { k: '3m',  f: v => trailingReturnAtDate(v, DATA.DATES, 3, endDateKey) },
+    { k: '6m',  f: v => trailingReturnAtDate(v, DATA.DATES, 6, endDateKey) },
+    { k: 'ytd', f: v => ytdReturnAtDate(v, DATA.DATES, endDateKey) },
+    { k: '1y',  f: v => trailingReturnAtDate(v, DATA.DATES, 12, endDateKey) }
   ];
-
   horizons.forEach(h => {
-    setReturnCell(h.etf, trailingReturnAtDate(DATA.nav, DATA.DATES, h.months, endDateKey));
-    setReturnCell(h.bench, trailingReturnAtDate(DATA.navb, DATA.DATES, h.months, endDateKey));
+    const e = h.f(DATA.nav), b = h.f(DATA.navb);
+    setReturnCell('ret-etf-' + h.k, e);
+    setReturnCell('ret-bench-' + h.k, b);
+    setExcessCell('ret-exc-' + h.k, e, b);
   });
-
-  setReturnCell('ret-etf-ytd', ytdReturnAtDate(DATA.nav, DATA.DATES, endDateKey));
-  setReturnCell('ret-bench-ytd', ytdReturnAtDate(DATA.navb, DATA.DATES, endDateKey));
 }
 
-function renderCharts() {
-  destroyAll();
-  const d = sliceData(DATA);
-  VIS_DATES = d.DATES;
-  const labels = fmtLabel(d.DATES);
+// ══════════════════════════════════════════════════════════════════
+//  Tarjetas comparativas y KPIs
+// ══════════════════════════════════════════════════════════════════
+const CMP = [
+  { id: 'nav', label: 'NAV',                  etf: 'nav', bench: 'navb', fmt: v => 'S/ ' + v.toFixed(4), kind: 'nav', hero: true },
+  { id: 'dur', label: 'Duración modificada',  etf: 'dur', bench: 'durb', fmt: v => v.toFixed(2) + ' a',  kind: 'diff', unit: ' a' },
+  { id: 'ytm', label: 'YTM',                  etf: 'ytm', bench: 'ytmb', fmt: v => v.toFixed(2) + '%',   kind: 'diff', unit: ' pp' },
+  { id: 'cup', label: 'Cupón promedio',       etf: 'cup', bench: 'cupb', fmt: v => v.toFixed(2) + '%',   kind: 'diff', unit: ' pp' }
+];
 
-  // Retorno acumulado — rebase al primer punto del rango visible
-  const etf_plot   = rebasePct(d.etf_ac);
-  const bench_plot = rebasePct(d.bench_ac);
-
-  charts.ac = new Chart(document.getElementById('acChart'), {
-    type: 'line',
-    data: { labels, datasets: [
-      {label:'ETFPESOV', data:etf_plot,  borderColor:'#1F4E79', borderWidth:2,   tension:0.3, fill:false},
-      {label:'Benchmark',data:bench_plot, borderColor:'#888780', borderWidth:1.5, tension:0.3, fill:false, borderDash:[4,3]}
-    ]},
-    options: optsBase(v => v.toFixed(2)+'%')
-  });
-
-  charts.navVwap = new Chart(document.getElementById('navVwapChart'), {
-    type: 'line',
-    data: { labels, datasets: [
-      {label:'NAV', data:d.nav, borderColor:'#1F4E79', borderWidth:1.7, tension:0.25, fill:false},
-      {label:'VWAP', data:d.vwap, borderColor:'#888780', borderWidth:1.5, tension:0.25, fill:false, borderDash:[5,4]}
-    ]},
-    options: optsBase(v => 'S/ '+Number(v).toFixed(4))
-  });
-
-  charts.dislocation = new Chart(document.getElementById('dislocationChart'), {
-    type: 'line',
-    data: { labels, datasets: [
-      {label:'30 días', data:d.dis30, borderColor:'#1F4E79', borderWidth:1.7, tension:0.25, fill:false},
-      {label:'60 días', data:d.dis60, borderColor:'#888780', borderWidth:1.5, tension:0.25, fill:false, borderDash:[4,3]},
-      {label:'180 días', data:d.dis180, borderColor:'#BA7517', borderWidth:1.5, tension:0.25, fill:false},
-      {label:'360 días', data:d.dis360, borderColor:'#7FA6C9', borderWidth:1.5, tension:0.25, fill:false, borderDash:[6,3]}
-    ]},
-    options: optsBase(v => Number(v).toFixed(2) + '%')
-  });
-
-  charts.bas = new Chart(document.getElementById('basChart'), {
-    type: 'line',
-    data: { labels, datasets: [
-      {label:'7 días',  data:d.bas7,  borderColor:'#1F4E79', borderWidth:1.7, tension:0.3, fill:false},
-      {label:'30 días', data:d.bas30, borderColor:'#888780', borderWidth:1.5, tension:0.3, fill:false, borderDash:[4,3]},
-      {label:'90 días', data:d.bas90, borderColor:'#BA7517', borderWidth:1.5, tension:0.3, fill:false}
-    ]},
-    options: optsBase(v => Number(v).toFixed(2)+'%')
-  });
-
-  charts.drawdown = new Chart(document.getElementById('drawdownChart'), {
-    type: 'line',
-    data: { labels, datasets: [
-      {label:'Drawdown', data:d.drawdown, borderColor:'#1F4E79', borderWidth:1.8, tension:0.2, fill:true, backgroundColor:'rgba(31,78,121,0.08)', pointRadius:0},
-      {label:'Maximum Drawdown', data:d.maximumDrawdown, borderColor:'#BA7517', borderWidth:1.6, tension:0.15, fill:false, pointRadius:0, borderDash:[5,4]}
-    ]},
-    options: optsBase(v => v.toFixed(2)+'%')
-  });
-
-  charts.cup = new Chart(document.getElementById('cupChart'), {
-    type: 'line',
-    data: { labels, datasets: [
-      {label:'ETFPESOV', data:d.cup,  borderColor:'#1F4E79', borderWidth:1.5, tension:0.3, fill:false},
-      {label:'Benchmark',data:d.cupb, borderColor:'#888780', borderWidth:1.5, tension:0.3, fill:false, borderDash:[4,3]}
-    ]},
-    options: optsBase(v => v.toFixed(2)+'%')
-  });
-
-  charts.ytm = new Chart(document.getElementById('ytmChart'), {
-    type: 'line',
-    data: { labels, datasets: [
-      {label:'ETFPESOV', data:d.ytm,  borderColor:'#1F4E79', borderWidth:1.5, tension:0.3, fill:false},
-      {label:'Benchmark',data:d.ytmb, borderColor:'#888780', borderWidth:1.5, tension:0.3, fill:false, borderDash:[4,3]}
-    ]},
-    options: optsBase(v => v.toFixed(2)+'%')
-  });
-
-  charts.dur = new Chart(document.getElementById('durChart'), {
-    type: 'line',
-    data: { labels, datasets: [
-      {label:'ETFPESOV', data:d.dur,  borderColor:'#1F4E79', borderWidth:1.5, tension:0.3, fill:false},
-      {label:'Benchmark',data:d.durb, borderColor:'#888780', borderWidth:1.5, tension:0.3, fill:false, borderDash:[4,3]}
-    ]},
-    options: optsBase(v => v.toFixed(2)+'a')
-  });
-
-  charts.volOps = new Chart(document.getElementById('volOpsChart'), {
-    type: 'line',
-    data: { labels, datasets: [
-      {label:'Volumen', data:d.volumen, borderColor:'#1F4E79', borderWidth:1.5, tension:0.3, fill:false},
-      {label:'Operaciones', data:d.operaciones, borderColor:'#888780', borderWidth:1.5, tension:0.3, fill:false, borderDash:[4,3], yAxisID:'yOps'}
-    ]},
-    options: {
-      responsive:true, maintainAspectRatio:false,
-      plugins:{legend:{display:true,position:'top',labels:{boxWidth:10,font:{size:10}}},tooltip:{mode:'index',intersect:false,callbacks:{title:tipTitle}}},
-      elements:{point:{radius:0}},
-      scales:{
-        x:{ticks:{font:{size:10},autoSkip:false,maxRotation:45,minRotation:45,color:'#888',callback:function(val,i){const lbl=this.getLabelForValue(i);return lbl||null;}},grid:{display:false}},
-        y:{ticks:{font:{size:10},color:'#888',callback:v=>Number(v).toLocaleString('es-PE')},grid:{color:'rgba(128,128,128,0.08)'}},
-        yOps:{position:'right',grid:{drawOnChartArea:false},ticks:{font:{size:10},color:'#888',callback:v=>Number(v).toLocaleString('es-PE')}}
-      }
-    }
-  });
-
-  // Patrimonio y partícipes — dos ejes Y porque las escalas son diferentes
-  charts.pat = new Chart(document.getElementById('patChart'), {
-    type: 'line',
-    data: { labels, datasets: [
-      {label:'Patrimonio', data:d.patrimonio, borderColor:'#1F4E79', borderWidth:1.5, tension:0.3, fill:false, yAxisID:'yPat'},
-      {label:'Partícipes', data:d.participes, borderColor:'#888780', borderWidth:1.5, tension:0.3, fill:false, borderDash:[4,3], yAxisID:'yPart'}
-    ]},
-    options: {
-      responsive:true, maintainAspectRatio:false,
-      plugins:{legend:{display:false}, tooltip:{mode:'index',intersect:false,callbacks:{title:tipTitle}}},
-      elements:{point:{radius:0}},
-      scales:{
-        x:{ticks:{font:{size:10},autoSkip:false,maxRotation:45,minRotation:45,color:'#888',callback:function(val,i){const lbl=this.getLabelForValue(i);return lbl||null;}},grid:{display:false}},
-        yPat:{position:'left',ticks:{font:{size:10},color:'#888',callback:v=>'S/ '+(v/1000000).toFixed(1)+' M'},grid:{color:'rgba(128,128,128,0.08)'}},
-        yPart:{position:'right',ticks:{font:{size:10},color:'#888',callback:v=>Math.round(v)},grid:{display:false}}
-      }
-    }
-  });
-
-  // Tracking Error — 30, 60, 180 y 360 días
-  charts.te = new Chart(document.getElementById('teChart'), {
-    type: 'line',
-    data: { labels, datasets: [
-      {label:'30 días', data:d.te30, borderColor:'#1F4E79', borderWidth:1.7, tension:0.3, fill:false},
-      {label:'60 días', data:d.te60, borderColor:'#888780', borderWidth:1.5, tension:0.3, fill:false, borderDash:[4,3]},
-      {label:'180 días', data:d.te180, borderColor:'#BA7517', borderWidth:1.5, tension:0.3, fill:false},
-      {label:'360 días', data:d.te360, borderColor:'#7FA6C9', borderWidth:1.5, tension:0.3, fill:false, borderDash:[6,3]}
-    ]},
-    options: optsBase(v => v.toFixed(2)+'%')
-  });
-
-  // Slippage — una tarjeta por ventana, cada una con su media histórica
-  [
-    {key:'slip30',  canvas:'slip30Chart'},
-    {key:'slip60',  canvas:'slip60Chart'},
-    {key:'slip180', canvas:'slip180Chart'},
-    {key:'slip360', canvas:'slip360Chart'}
-  ].forEach(s => {
-    const mean = historicalMean(DATA[s.key]);
-    charts[s.key] = new Chart(document.getElementById(s.canvas), {
-      type: 'line',
-      data: { labels, datasets: [
-        {label:'Slippage', data:d[s.key], borderColor:'#1F4E79', borderWidth:1.5, tension:0.3, fill:false},
-        {label:'Media histórica', data:Array(d.DATES.length).fill(mean), borderColor:'#888780', borderWidth:1.2, borderDash:[5,4], pointRadius:0, tension:0, fill:false}
-      ]},
-      options: optsBase(v => v.toFixed(2)+'%')
-    });
-  });
-
-  charts.volMedian = new Chart(document.getElementById('volMedianChart'), {
-    type: 'line',
-    data: { labels, datasets: [
-      {label:'30 días', data:d.volmed30, borderColor:'#1F4E79', borderWidth:1.6, tension:0.3, fill:false},
-      {label:'60 días', data:d.volmed60, borderColor:'#888780', borderWidth:1.5, tension:0.3, fill:false, borderDash:[4,3]},
-      {label:'180 días', data:d.volmed180, borderColor:'#BA7517', borderWidth:1.5, tension:0.3, fill:false},
-      {label:'360 días', data:d.volmed360, borderColor:'#7FA6C9', borderWidth:1.5, tension:0.3, fill:false, borderDash:[6,3]}
-    ]},
-    options: optsBase(v => Number(v).toLocaleString('es-PE'))
-  });
-
-  updateKPIs(d);
-
-  const visibleEndDate =
-    d.DATES && d.DATES.length
-      ? d.DATES[d.DATES.length - 1]
-      : null;
-
-  updateReturnsTable(visibleEndDate);
+function buildCmp() {
+  document.getElementById('cmp-grid').innerHTML = CMP.map(c => `
+    <div class="cmp${c.hero ? ' cmp-hero' : ''}" id="cmp-${c.id}">
+      <div class="cmp-label">${c.label}</div>
+      <div class="cmp-band cmp-etf"><span class="cmp-tag">ETFPESOV</span><span class="cmp-val" data-v="etf">—</span></div>
+      <div class="cmp-band cmp-bench"><span class="cmp-tag">Benchmark</span><span class="cmp-val" data-v="bench">—</span></div>
+      <div class="cmp-foot"><span>${c.kind === 'nav' ? 'vs día anterior' : 'Diferencia (ETF − Bench.)'}</span><span class="cmp-delta" data-v="delta">—</span></div>
+    </div>`).join('');
 }
 
 function updateKPIs(d) {
@@ -1011,54 +1095,66 @@ function updateKPIs(d) {
     const arr = d[key] || [];
     for (let i = arr.length - 1; i >= 0; i--) {
       const v = arr[i];
-      if (v !== null && v !== undefined && v !== '' && Number.isFinite(Number(v))) return Number(v);
+      if (isNum(v)) return Number(v);
     }
     return null;
   };
-  const fmt = (v, dec, pre, suf) => v === null ? '—' : (pre || '') + v.toFixed(dec) + (suf || '');
+  const fmt = (v, dec, suf) => v === null ? '—' : v.toFixed(dec) + (suf || '');
   const setText = (id, txt) => { const el = document.getElementById(id); if (el) el.textContent = txt; };
-
-  // Variación del NAV contra la observación anterior, calculada sobre toda la data
-  // (no sobre el rango visible, que puede tener un solo punto).
   const endKey = d.DATES && d.DATES.length ? d.DATES[d.DATES.length - 1] : null;
-  const navChg = endKey ? oneDayReturnAtDate(DATA.nav, DATA.DATES, endKey) : null;
+  const chgHtml = (lbl, v) => v === null
+    ? `<span class="neu">${lbl} —</span>`
+    : `<span class="${v >= 0 ? 'pos' : 'neg'}">${lbl} ${v >= 0 ? '▲' : '▼'} ${signed(v, 2)}%</span>`;
 
-  setText('m-nav', fmt(lastValid('nav'), 4, 'S/ '));
-  const chgEl = document.getElementById('m-nav-chg');
-  if (navChg === null) {
-    chgEl.textContent = '—';
-    chgEl.className   = 'm-sub neu';
-  } else {
-    chgEl.textContent = (navChg>=0?'▲ +':'▼ ')+navChg.toFixed(2)+'% vs día anterior';
-    chgEl.className   = 'm-sub '+(navChg>=0?'pos':'neg');
-  }
-
-  setText('m-dur',  fmt(lastValid('dur'), 2, '', ' a'));
-  setText('m-ytm',  fmt(lastValid('ytm'), 2, '', '%'));
-  setText('m-cup',  fmt(lastValid('cup'), 2, '', '%'));
-
-  setText('m-navb', fmt(lastValid('navb'), 4, 'S/ '));
-  setText('m-durb', fmt(lastValid('durb'), 2, '', ' a'));
-  setText('m-ytmb', fmt(lastValid('ytmb'), 2, '', '%'));
-  setText('m-cupb', fmt(lastValid('cupb'), 2, '', '%'));
+  CMP.forEach(c => {
+    const card = document.getElementById('cmp-' + c.id);
+    if (!card) return;
+    const e = lastValid(c.etf), b = lastValid(c.bench);
+    card.querySelector('[data-v="etf"]').textContent = e === null ? '—' : c.fmt(e);
+    card.querySelector('[data-v="bench"]').textContent = b === null ? '—' : c.fmt(b);
+    const dEl = card.querySelector('[data-v="delta"]');
+    if (c.kind === 'nav') {
+      // Variación diaria de cada serie, calculada sobre toda la data (no sobre el rango visible).
+      const ce = endKey ? oneDayReturnAtDate(DATA.nav, DATA.DATES, endKey) : null;
+      const cb = endKey ? oneDayReturnAtDate(DATA.navb, DATA.DATES, endKey) : null;
+      dEl.innerHTML = chgHtml('ETF', ce) + ' · ' + chgHtml('Bench.', cb);
+    } else {
+      dEl.textContent = e === null || b === null ? '—' : signed(e - b, 2) + c.unit;
+    }
+  });
 
   ['te30','te60','te180','te360','slip30','slip60','slip180','slip360'].forEach(k => {
-    setText('m-' + k, fmt(lastValid(k), 2, '', '%'));
+    setText('m-' + k, fmt(lastValid(k), 2, '%'));
   });
 
   const patV = lastValid('patrimonio');
   const partV = lastValid('participes');
   const volV = lastValid('volumen');
   const opsV = lastValid('operaciones');
-  setText('m-pat',  patV  === null ? '—' : 'S/ ' + Math.round(patV).toLocaleString('es-PE'));
+  setText('m-pat',  patV  === null ? '—' : 'S/ ' + fmtCompact(patV));
+  setText('m-pat-sub', patV === null ? 'último dato' : 'S/ ' + Math.round(patV).toLocaleString('es-PE'));
   setText('m-part', partV === null ? '—' : Math.round(partV).toLocaleString('es-PE'));
-  setText('m-vol',  volV  === null ? '—' : 'S/ ' + Math.round(volV).toLocaleString('es-PE'));
+  setText('m-vol',  volV  === null ? '—' : 'S/ ' + fmtCompact(volV));
+  setText('m-vol-sub', volV === null ? 'último dato' : 'S/ ' + Math.round(volV).toLocaleString('es-PE'));
   setText('m-ops',  opsV  === null ? '—' : Math.round(opsV).toLocaleString('es-PE'));
 }
 
+// ══════════════════════════════════════════════════════════════════
+//  Controles de rango
+// ══════════════════════════════════════════════════════════════════
+function markActiveRange(activeBtn) {
+  document.querySelectorAll('.range-btn[data-range]').forEach(b => {
+    const on = b === activeBtn;
+    b.classList.toggle('active', on);
+    b.setAttribute('aria-pressed', String(on));
+  });
+  const sum = document.getElementById('customSummary');
+  sum.classList.toggle('active', !activeBtn);
+  if (activeBtn) document.getElementById('customLabel').textContent = 'Personalizado';
+}
+
 function setRange(btn, r) {
-  document.querySelectorAll('.range-btn').forEach(b => b.classList.remove('active'));
-  btn.classList.add('active');
+  markActiveRange(btn);
   RANGE = r;
   CUSTOM_FROM = '';
   CUSTOM_TO = '';
@@ -1076,7 +1172,10 @@ function applyCustomRange() {
   CUSTOM_FROM = from;
   CUSTOM_TO = to;
   RANGE = 'CUSTOM';
-  document.querySelectorAll('.range-btn').forEach(b => b.classList.remove('active'));
+  markActiveRange(null);
+  const short = k => { const p = k.split('-'); return `${p[2]}/${p[1]}/${p[0].slice(2)}`; };
+  document.getElementById('customLabel').textContent = short(from) + ' – ' + short(to);
+  document.getElementById('customRange').open = false;
   renderCharts();
 }
 
@@ -1091,7 +1190,28 @@ function syncDateControls() {
   if (!to.value || to.value < min || to.value > max) to.value = max;
 }
 
-// ── Parser Excel / CSV ────────────────────────────────────────────
+// Cierra el selector personalizado al hacer clic fuera
+document.addEventListener('click', e => {
+  const det = document.getElementById('customRange');
+  if (det.open && !det.contains(e.target)) det.open = false;
+});
+
+// Resalta en la barra la sección que se está viendo
+(function () {
+  const links = Array.from(document.querySelectorAll('.toc a'));
+  if (!('IntersectionObserver' in window) || !links.length) return;
+  const io = new IntersectionObserver(entries => {
+    entries.forEach(en => {
+      if (!en.isIntersecting) return;
+      links.forEach(a => a.classList.toggle('active', a.dataset.sec === en.target.id));
+    });
+  }, { rootMargin: '-25% 0px -65% 0px' });
+  document.querySelectorAll('.sec').forEach(s => io.observe(s));
+})();
+
+// ══════════════════════════════════════════════════════════════════
+//  Parser Excel / CSV
+// ══════════════════════════════════════════════════════════════════
 function excelDateToStr(serial) {
   const date = new Date((Math.floor(serial) - 25569) * 86400 * 1000);
   return date.toISOString().slice(0, 10);
@@ -1138,15 +1258,15 @@ function parseCSV(text) {
 function handleFile(evt) {
   const file = evt.target.files[0];
   if (!file) return;
-  const statusEl = document.getElementById('status-text');
   const isCsv = /\.csv$/i.test(file.name);
   if (!isCsv && typeof XLSX === 'undefined') {
-    statusEl.textContent = 'Error: No se pudo cargar el lector de Excel. Verifica tu conexión a internet y vuelve a intentarlo.';
+    setStatus('Error: No se pudo cargar el lector de Excel. Verifica tu conexión a internet y vuelve a intentarlo.', 'err');
+    showDropzone(true);
     return;
   }
-  statusEl.textContent = 'Procesando '+file.name+'...';
+  setStatus('Procesando ' + file.name + '...', 'warn');
   const reader = new FileReader();
-  reader.onerror = function() { statusEl.textContent = 'Error: no se pudo leer el archivo ' + file.name; };
+  reader.onerror = function() { setStatus('Error: no se pudo leer el archivo ' + file.name, 'err'); showDropzone(true); };
   reader.onload = function(e) {
     try {
       let rows;
@@ -1165,7 +1285,6 @@ function handleFile(evt) {
       let headerRow = 0;
       let header = (rows[0] || []).map(norm);
       // Busca la fila real de encabezados en las primeras filas del Excel.
-      // Esto permite trabajar aunque exista un título o una fila vacía antes de las columnas.
       // Las celdas vacías ('') se ignoran: '' "contiene" cualquier texto y falseaba el puntaje.
       const headerScore = h => ['fecha','nav','patrimonio','participes','volumen','operaciones','te30dias','te60dias','te180dias','slippage30dias','slippage60dias','dislocation30dias','dislocation60dias','dislocation180dias','volmediana30dias','volmediana60dias','volmediana180dias']
         .reduce((score, k) => score + (h.some(x => x && (x === k || x.includes(k) || k.includes(x))) ? 1 : 0), 0);
@@ -1222,8 +1341,9 @@ function handleFile(evt) {
       const iParticipes = col('participes','partícipes','participants');
       const iEtfAc  = col('etfpesov_ac','etf_ac','etfpesov ac');
       const iBenchAc= col('benchmark_ac','bench_ac','benchmark ac');
-      const iDrawdown = col('drawdown');
+      let iDrawdown = col('drawdown');
       const iMaxDrawdown = col('maximum drawdown','maximumdrawdown','max drawdown','maxdrawdown');
+      if (iDrawdown === iMaxDrawdown) iDrawdown = -1;   // sin columna "Drawdown" propia no se confunde con el máximo
       const iTe30   = col('te 30 días','te 30 dias','te30','te30d','te30dias','tracking error 30','trackingerror30','trackingerror30dias');
       const iTe60   = col('te 60 días','te 60 dias','te60','te60d','te60dias','tracking error 60','trackingerror60','trackingerror60dias');
       const iTe180  = col('te 180 días','te 180 dias','te180','te180d','te180dias','tracking error 180','trackingerror180','trackingerror180dias');
@@ -1324,28 +1444,37 @@ function handleFile(evt) {
       }
 
       DATA = {DATES, nav, vwap, navb, dur, durb, ytm, ytmb, cup, cupb, patrimonio, participes, volumen, operaciones, te30, te60, te180, te360, slip30, slip60, slip180, slip360, dis30, dis60, dis180, dis360, volmed30, volmed60, volmed180, volmed360, etf_ac, bench_ac, drawdown, maximumDrawdown, bas7, bas30, bas90};
-      document.getElementById('status-text').textContent = '✓ '+file.name+' — '+data.length+' días cargados | YTM: '+(iYtm>=0?'ETFPESOV ✓':'—')+'/'+(iYtmb>=0?'Benchmark ✓':'—')+' | Cupón: '+(iCup>=0?'ETFPESOV ✓':'—')+'/'+(iCupb>=0?'Benchmark ✓':'—')+' | NAV/VWAP: '+(iNav>=0?'✓':'—')+'/'+(iVwap>=0?'✓':'—')+' | TE: '+(iTe30>=0?'✓':'—')+'/'+(iTe60>=0?'✓':'—')+'/'+(iTe180>=0?'✓':'—')+'/'+(iTe360>=0?'✓':'—')+' | Slippage: '+(iSlip30>=0?'✓':'—')+'/'+(iSlip60>=0?'✓':'—')+'/'+(iSlip180>=0?'✓':'—')+'/'+(iSlip360>=0?'✓':'—')+' | Drawdown: '+(iDrawdown>=0?'✓':'—')+'/'+(iMaxDrawdown>=0?'✓':'—')+' | Dislocation: '+(iDis30>=0?'✓':'—')+'/'+(iDis60>=0?'✓':'—')+'/'+(iDis180>=0?'✓':'—')+'/'+(iDis360>=0?'✓':'—')+' | Vol Mediana: '+(iVolMed30>=0?'✓':'—')+'/'+(iVolMed60>=0?'✓':'—')+'/'+(iVolMed180>=0?'✓':'—')+'/'+(iVolMed360>=0?'✓':'—');
+      SAMPLE = false;
+      const ck = i => i >= 0 ? '✓' : '—';
+      const detail = 'YTM: ETFPESOV ' + ck(iYtm) + ' / Benchmark ' + ck(iYtmb) + ' | Cupón: ' + ck(iCup) + ' / ' + ck(iCupb) +
+        ' | NAV / VWAP: ' + ck(iNav) + ' / ' + ck(iVwap) + ' | TE 30/60/180/360: ' + [iTe30,iTe60,iTe180,iTe360].map(ck).join('/') +
+        ' | Slippage 30/60/180/360: ' + [iSlip30,iSlip60,iSlip180,iSlip360].map(ck).join('/') +
+        ' | Drawdown / Máx.: ' + ck(iDrawdown) + ' / ' + ck(iMaxDrawdown) +
+        ' | Dislocation: ' + [iDis30,iDis60,iDis180,iDis360].map(ck).join('/') +
+        ' | Vol Mediana: ' + [iVolMed30,iVolMed60,iVolMed180,iVolMed360].map(ck).join('/') +
+        ' | BAS 7/30/90: ' + [iBas7,iBas30,iBas90].map(ck).join('/');
+      setStatus('✓ ' + file.name + ' — ' + data.length + ' días cargados', 'ok', detail);
       document.getElementById('nav-date').textContent = DATES[0]+' – '+DATES[DATES.length-1];
       setDataBadge(false);
+      showDropzone(false);
       // Los datos nuevos pueden tener otro período: reinicia el selector Desde/Hasta.
       document.getElementById('dateFrom').value = '';
       document.getElementById('dateTo').value = '';
       syncDateControls();
       renderCharts();
     } catch(err) {
-      document.getElementById('status-text').textContent = 'Error: '+err.message;
+      setStatus('Error: ' + err.message, 'err');
+      showDropzone(true);
     }
   };
   if (isCsv) reader.readAsText(file);
   else reader.readAsArrayBuffer(file);
 }
 
-
 // ── Cargar Excel automáticamente desde GitHub Pages ────────────────
 async function loadDefaultExcel() {
   try {
-    document.getElementById('status-text').textContent =
-      'Mostrando datos de ejemplo · cargando Data-ETFPESOV.xlsx...';
+    setStatus('Mostrando datos de ejemplo · cargando Data-ETFPESOV.xlsx...', 'warn');
 
     const response = await fetch(
       './Data-ETFPESOV.xlsx?v=' + Date.now(),
@@ -1377,23 +1506,44 @@ async function loadDefaultExcel() {
 
   } catch (err) {
     console.error('Error cargando Data-ETFPESOV.xlsx:', err);
-    document.getElementById('status-text').textContent =
-      'Error al cargar Data-ETFPESOV.xlsx: ' + err.message + ' · se muestran datos de ejemplo';
+    setStatus('Error al cargar Data-ETFPESOV.xlsx: ' + err.message + ' · se muestran datos de ejemplo', 'err');
+    showDropzone(true);
   }
 }
 
+// ── Carga manual: clic / teclado en la zona de carga, y arrastrar a cualquier parte de la página ──
 const dz = document.getElementById('dropzone');
-dz.addEventListener('dragover', e => { e.preventDefault(); dz.style.background='var(--surface2)'; });
-dz.addEventListener('dragleave', () => { dz.style.background=''; });
-dz.addEventListener('drop', e => {
-  e.preventDefault(); dz.style.background='';
+dz.addEventListener('click', () => document.getElementById('fileInput').click());
+dz.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); document.getElementById('fileInput').click(); } });
+
+const overlay = document.getElementById('dragOverlay');
+let dragDepth = 0;
+const hasFiles = e => e.dataTransfer && Array.from(e.dataTransfer.types || []).includes('Files');
+window.addEventListener('dragenter', e => { if (!hasFiles(e)) return; dragDepth++; overlay.classList.add('on'); });
+window.addEventListener('dragleave', e => { if (!hasFiles(e)) return; dragDepth = Math.max(0, dragDepth - 1); if (!dragDepth) overlay.classList.remove('on'); });
+window.addEventListener('dragover',  e => { if (hasFiles(e)) e.preventDefault(); });
+window.addEventListener('drop', e => {
+  if (!hasFiles(e)) return;
+  e.preventDefault(); dragDepth = 0; overlay.classList.remove('on');
   const f = e.dataTransfer.files[0];
-  if (f) { const dt = new DataTransfer(); dt.items.add(f); document.getElementById('fileInput').files = dt.files; handleFile({target:{files:dt.files}}); }
+  if (f) handleFile({ target: { files: [f] } });
 });
 
+// ══════════════════════════════════════════════════════════════════
+//  Inicio
+// ══════════════════════════════════════════════════════════════════
+if (window.Chart) {
+  Chart.defaults.font.family = "'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif";
+  Chart.defaults.font.size = 11;
+}
 setDataBadge(true);   // hasta que se cargue el Excel, lo que se ve es data de ejemplo
+buildCards();
+buildCmp();
 syncDateControls();
 renderCharts();
+
+// Si el usuario cambia entre tema claro y oscuro, los gráficos se redibujan con los colores del tema.
+window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => renderCharts());
 
 // Cargar automáticamente el Excel publicado junto con este index.html
 loadDefaultExcel();
