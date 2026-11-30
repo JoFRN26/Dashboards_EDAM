@@ -61,12 +61,19 @@
   .badge { font-size: 11px; font-weight: 500; padding: 3px 10px; border-radius: var(--radius); }
   .badge-blue { background: var(--blue-bg); color: var(--blue-text); }
   .badge-green { background: var(--green-bg); color: var(--green-text); }
+  .badge-amber { background: var(--amber-bg); color: var(--amber-text); }
   .link-btn { display: inline-flex; align-items: center; gap: 5px; font-size: 11px; font-weight: 600; padding: 4px 12px; border-radius: var(--radius); border: none; background: var(--green); color: #ffffff; text-decoration: none; transition: opacity 0.12s; }
   .link-btn:hover { opacity: 0.85; }
   .date-range { display: flex; gap: 5px; }
   .range-btn { font-size: 11px; padding: 3px 10px; border-radius: var(--radius); border: 0.5px solid var(--border-md); background: transparent; color: var(--text-sec); cursor: pointer; transition: background 0.12s; }
   .range-btn:hover { background: var(--surface2); }
   .range-btn.active { background: var(--blue-bg); color: var(--blue-text); border-color: transparent; }
+
+  /* Selector de fechas personalizado (antes sin estilos): mismos tokens que .range-btn */
+  .date-controls { display: flex; align-items: center; justify-content: flex-end; flex-wrap: wrap; gap: 6px; font-size: 11px; color: var(--text-sec); }
+  .date-controls input[type="date"] { font: inherit; font-size: 11px; padding: 3px 8px; border-radius: var(--radius); border: 0.5px solid var(--border-md); background: transparent; color: var(--text); color-scheme: light dark; }
+  .date-apply { font-size: 11px; padding: 3px 10px; border-radius: var(--radius); border: 0.5px solid var(--border-md); background: transparent; color: var(--text-sec); cursor: pointer; transition: background 0.12s; }
+  .date-apply:hover { background: var(--surface2); }
 
   /* Upload */
   .upload-zone { border: 1.5px dashed var(--border-md); border-radius: var(--radius-lg); padding: 1.5rem; text-align: center; margin-bottom: 1.5rem; cursor: pointer; transition: background 0.15s; }
@@ -155,7 +162,7 @@
     <div class="header-right">
       <div class="badges">
         <span class="badge badge-blue">Renta fija</span>
-        <span class="badge badge-green">NAV actualizado</span>
+        <span class="badge badge-green" id="data-badge">NAV actualizado</span>
         <a class="link-btn" href="https://jofrn26.github.io/Dashboards_EDAM/ETFPESOV/Bonos/" target="_blank" rel="noopener noreferrer">
           <i class="ti ti-external-link"></i> Dashboard de Bonos
         </a>
@@ -166,6 +173,7 @@
         <button class="range-btn" onclick="setRange(this,'6M')">6M</button>
         <button class="range-btn" onclick="setRange(this,'YTD')">YTD</button>
         <button class="range-btn" onclick="setRange(this,'1A')">1A</button>
+        <button class="range-btn" onclick="setRange(this,'ALL')">Todo</button>
       </div>
       <div class="date-controls">
         <label for="dateFrom">Desde</label>
@@ -181,20 +189,20 @@
     <i class="ti ti-upload"></i>
     <div class="up-title">Arrastra tu Excel o haz clic para cargar</div>
     <div class="up-hint">Columnas: Fecha · NAV · Patrimonio · Partícipes · Volumen · Operaciones · TE 30 días · TE 60 días · TE 180 días · Slippage 30 días · Slippage 60 días · Duración · YTM · Cupón · NAV_Benchmark · Dur_Benchmark · YTM_Benchmark · Cupón_Benchmark · ETFPESOV_Ac% · BENCHMARK_Ac% · Drawdown · Maximum Drawdown</div>
-    <button class="up-btn" onclick="event.stopPropagation()"><i class="ti ti-file"></i> Seleccionar archivo .xlsx / .csv</button>
+    <button class="up-btn" onclick="event.stopPropagation(); document.getElementById('fileInput').click()"><i class="ti ti-file"></i> Seleccionar archivo .xlsx / .csv</button>
     <input type="file" class="file-input" id="fileInput" accept=".xlsx,.xls,.csv" onchange="handleFile(event)">
     <div class="status">
       <div class="dot"></div>
-      <span id="status-text">Cargando Data-ETFPESOV.xlsx...</span>
+      <span id="status-text">Mostrando datos de ejemplo · cargando Data-ETFPESOV.xlsx...</span>
     </div>
   </div>
 
- 
+
   <!-- Tarjetas ETF -->
   <div class="metric-section">
     <div class="sec-label etf-label">ETFPESOV</div>
     <div class="metric-row">
-      <div class="metric etf metric-hero"><div class="m-label">NAV</div><div class="m-value" id="m-nav">S/ 1.2847</div><div class="m-sub" id="m-nav-chg">▲ +0.32% hoy</div></div>
+      <div class="metric etf metric-hero"><div class="m-label">NAV</div><div class="m-value" id="m-nav">S/ 1.2847</div><div class="m-sub" id="m-nav-chg">▲ +0.32% vs día anterior</div></div>
       <div class="metric etf"><div class="m-label">Duración mod.</div><div class="m-value" id="m-dur">4.82 a</div><div class="m-sub">años</div></div>
       <div class="metric etf"><div class="m-label">YTM</div><div class="m-value" id="m-ytm">6.74%</div><div class="m-sub">yield to maturity</div></div>
       <div class="metric etf"><div class="m-label">Cupón</div><div class="m-value" id="m-cup">5.80%</div><div class="m-sub">promedio</div></div>
@@ -266,7 +274,7 @@
       <div class="metric etf"><div class="m-label">Operaciones</div><div class="m-value" id="m-ops">—</div><div class="m-sub">último dato</div></div>
     </div>
   </div>
- 
+
   <!-- Tarjetas de tracking / ejecución -->
   <div class="metric-section">
     <div class="sec-label etf-label">Ejecución y tracking</div>
@@ -508,6 +516,14 @@
 <script>
 document.getElementById('gen-date').textContent = new Date().toLocaleDateString('es-PE', {year:'numeric',month:'long',day:'numeric'});
 
+// ── Insignia de estado de los datos (ejemplo vs. cargados) ────────
+function setDataBadge(isSample) {
+  const b = document.getElementById('data-badge');
+  if (!b) return;
+  b.textContent = isSample ? 'Datos de ejemplo' : 'NAV actualizado';
+  b.className = 'badge ' + (isSample ? 'badge-amber' : 'badge-green');
+}
+
 // ── Datos de ejemplo ──────────────────────────────────────────────
 function genDates(n) {
   const d = []; let cur = new Date('2024-01-02');
@@ -548,6 +564,9 @@ function buildSampleData() {
   const dis60 = genSeries(0.25, 0.015, N);
   const dis180 = genSeries(0.20, 0.01, N);
   const dis360 = genSeries(0.18, 0.008, N);
+  const bas7  = genSeries(0.35, 0.02, N).map(v=>Math.max(0.02,Math.min(1.2,v)));
+  const bas30 = genSeries(0.30, 0.015, N).map(v=>Math.max(0.02,Math.min(1.0,v)));
+  const bas90 = genSeries(0.28, 0.01, N).map(v=>Math.max(0.02,Math.min(0.9,v)));
   const volmed30 = genSeries(220000, 12000, N).map(v=>Math.max(0,Math.round(v)));
   const volmed60 = genSeries(210000, 9000, N).map(v=>Math.max(0,Math.round(v)));
   const volmed180 = genSeries(200000, 7000, N).map(v=>Math.max(0,Math.round(v)));
@@ -558,7 +577,7 @@ function buildSampleData() {
   const drawdown = nav.map(v => { peak = Math.max(peak, v); return parseFloat(((v/peak-1)*100).toFixed(4)); });
   let maxDD = 0;
   const maximumDrawdown = drawdown.map(v => { maxDD = Math.min(maxDD, v); return parseFloat(maxDD.toFixed(4)); });
-  return { DATES:DATES_ALL, nav, vwap, navb, dur, durb, ytm, ytmb, cup, cupb, patrimonio, participes, volumen, operaciones, te30, te60, te180, te360, slip30, slip60, slip180, slip360, dis30, dis60, dis180, dis360, volmed30, volmed60, volmed180, volmed360, etf_ac, bench_ac, drawdown, maximumDrawdown };
+  return { DATES:DATES_ALL, nav, vwap, navb, dur, durb, ytm, ytmb, cup, cupb, patrimonio, participes, volumen, operaciones, te30, te60, te180, te360, slip30, slip60, slip180, slip360, dis30, dis60, dis180, dis360, volmed30, volmed60, volmed180, volmed360, bas7, bas30, bas90, etf_ac, bench_ac, drawdown, maximumDrawdown };
 }
 
 let DATA = buildSampleData();
@@ -566,6 +585,7 @@ let RANGE = '1M';
 let CUSTOM_FROM = '';
 let CUSTOM_TO = '';
 let charts = {};
+let VIS_DATES = [];   // fechas completas del rango visible (para los tooltips)
 
 // ── Slice por rango ───────────────────────────────────────────────
 function sliceData(d) {
@@ -574,7 +594,17 @@ function sliceData(d) {
     for (let i = 0; i < d.DATES.length; i++) {
       if (d.DATES[i] >= CUSTOM_FROM && d.DATES[i] <= CUSTOM_TO) indices.push(i);
     }
+  } else if (RANGE === '1A') {
+    // 1 año calendario hacia atrás desde la última fecha disponible.
+    if (d.DATES.length) {
+      const last = d.DATES[d.DATES.length - 1];
+      const cutoff = (Number(last.slice(0,4)) - 1) + last.slice(4);
+      for (let i = 0; i < d.DATES.length; i++) {
+        if (d.DATES[i] >= cutoff) indices.push(i);
+      }
+    }
   } else {
+    // 'ALL' (Todo) y cualquier valor desconocido usan todo el histórico.
     const n = RANGE==='1M'?22:RANGE==='3M'?66:RANGE==='6M'?132:RANGE==='YTD'?ytdCount(d.DATES):d.DATES.length;
     const s = Math.max(0, d.DATES.length - n);
     for (let i = s; i < d.DATES.length; i++) indices.push(i);
@@ -593,6 +623,17 @@ function ytdCount(dates) {
   return idx >= 0 ? dates.length - idx : 0;
 }
 
+// Rebasa una serie de retorno acumulado (%) para que arranque en 0 al inicio del rango:
+// (1 + r_t) / (1 + r_0) - 1
+function rebasePct(arr) {
+  const isNum = v => v !== null && v !== undefined && v !== '' && Number.isFinite(Number(v));
+  const first = arr.find(isNum);
+  if (first === undefined) return arr.map(() => null);
+  const base = 1 + Number(first) / 100;
+  if (!(base > 0)) return arr.map(v => isNum(v) ? Number(v) : null);
+  return arr.map(v => isNum(v) ? parseFloat((((1 + Number(v) / 100) / base - 1) * 100).toFixed(4)) : null);
+}
+
 // ── Etiquetas eje X ───────────────────────────────────────────────
 function fmtLabel(dates) {
   if (dates.length <= 30) return dates.map(d => d.slice(5));
@@ -601,10 +642,13 @@ function fmtLabel(dates) {
   return dates.map((d,i) => i%20===0 ? d.slice(0,7) : '');
 }
 
+// Título del tooltip: fecha completa del punto (las etiquetas del eje están espaciadas y casi todas vacías).
+const tipTitle = items => (items && items.length) ? formatDashboardDate(VIS_DATES[items[0].dataIndex]) : '';
+
 // ── Opciones base Chart.js ────────────────────────────────────────
 const optsBase = (cbY) => ({
   responsive: true, maintainAspectRatio: false,
-  plugins: { legend:{display:false}, tooltip:{mode:'index',intersect:false} },
+  plugins: { legend:{display:false}, tooltip:{mode:'index',intersect:false,callbacks:{title:tipTitle}} },
   elements: { point:{radius:0} },
   scales: {
     x: { ticks:{ font:{size:10}, autoSkip:false, maxRotation:45, minRotation:45, color:'#888',
@@ -743,7 +787,7 @@ function ytdReturnAtDate(values, dates, endDateKey) {
 
   return (Number(values[lastIdx]) / Number(values[baseIdx]) - 1) * 100;
 }
- 
+
 function setReturnCell(id, value) {
   const el = document.getElementById(id);
   if (!el) return;
@@ -791,14 +835,12 @@ function updateReturnsTable(endDateKey) {
 function renderCharts() {
   destroyAll();
   const d = sliceData(DATA);
+  VIS_DATES = d.DATES;
   const labels = fmtLabel(d.DATES);
 
-  // Retorno acumulado — rebase al primer punto del rango
-  const etf_ac  = d.etf_ac.map(v => parseFloat((v - d.etf_ac[0] + (DATA.etf_ac[DATA.etf_ac.length - d.etf_ac.length] || 0)*0).toFixed(4)));
-  const bench_ac = d.bench_ac.map(v => parseFloat((v - d.bench_ac[0]).toFixed(4)));
-  // Si los datos vienen directamente como acumulado desde Excel, usamos el slice directo:
-  const etf_plot   = d.etf_ac;
-  const bench_plot = d.bench_ac;
+  // Retorno acumulado — rebase al primer punto del rango visible
+  const etf_plot   = rebasePct(d.etf_ac);
+  const bench_plot = rebasePct(d.bench_ac);
 
   charts.ac = new Chart(document.getElementById('acChart'), {
     type: 'line',
@@ -838,7 +880,7 @@ function renderCharts() {
     ]},
     options: optsBase(v => Number(v).toFixed(2)+'%')
   });
- 
+
   charts.drawdown = new Chart(document.getElementById('drawdownChart'), {
     type: 'line',
     data: { labels, datasets: [
@@ -883,7 +925,7 @@ function renderCharts() {
     ]},
     options: {
       responsive:true, maintainAspectRatio:false,
-      plugins:{legend:{display:true,position:'top',labels:{boxWidth:10,font:{size:10}}},tooltip:{mode:'index',intersect:false}},
+      plugins:{legend:{display:true,position:'top',labels:{boxWidth:10,font:{size:10}}},tooltip:{mode:'index',intersect:false,callbacks:{title:tipTitle}}},
       elements:{point:{radius:0}},
       scales:{
         x:{ticks:{font:{size:10},autoSkip:false,maxRotation:45,minRotation:45,color:'#888',callback:function(val,i){const lbl=this.getLabelForValue(i);return lbl||null;}},grid:{display:false}},
@@ -902,7 +944,7 @@ function renderCharts() {
     ]},
     options: {
       responsive:true, maintainAspectRatio:false,
-      plugins:{legend:{display:false}, tooltip:{mode:'index',intersect:false}},
+      plugins:{legend:{display:false}, tooltip:{mode:'index',intersect:false,callbacks:{title:tipTitle}}},
       elements:{point:{radius:0}},
       scales:{
         x:{ticks:{font:{size:10},autoSkip:false,maxRotation:45,minRotation:45,color:'#888',callback:function(val,i){const lbl=this.getLabelForValue(i);return lbl||null;}},grid:{display:false}},
@@ -964,26 +1006,7 @@ function renderCharts() {
 }
 
 function updateKPIs(d) {
-  const last = i => d[i][d[i].length-1];
-  const nav_last = last('nav');
-  const nav_prev = d.nav[d.nav.length-2] || nav_last;
-  const nav_chg  = (nav_last/nav_prev - 1)*100;
-
-  document.getElementById('m-nav').textContent   = 'S/ '+nav_last.toFixed(4);
-  const chgEl = document.getElementById('m-nav-chg');
-  chgEl.textContent = (nav_chg>=0?'▲ +':'▼ ')+nav_chg.toFixed(2)+'% hoy';
-  chgEl.className   = 'm-sub '+(nav_chg>=0?'pos':'neg');
-
-  document.getElementById('m-dur').textContent   = last('dur').toFixed(2)+' a';
-  document.getElementById('m-ytm').textContent   = last('ytm').toFixed(2)+'%';
-  document.getElementById('m-cup').textContent   = last('cup').toFixed(2)+'%';
-
-  const navbLast = [...d.navb].reverse().find(v => v !== null && Number.isFinite(v));
-  document.getElementById('m-navb').textContent  = navbLast != null ? 'S/ '+navbLast.toFixed(4) : '—';
-  document.getElementById('m-durb').textContent  = last('durb').toFixed(2)+' a';
-  document.getElementById('m-ytmb').textContent  = last('ytmb').toFixed(2)+'%';
-  document.getElementById('m-cupb').textContent  = last('cupb').toFixed(2)+'%';
-
+  // Último valor válido (no vacío / no NaN) de una serie; null si no hay ninguno.
   const lastValid = key => {
     const arr = d[key] || [];
     for (let i = arr.length - 1; i >= 0; i--) {
@@ -992,23 +1015,45 @@ function updateKPIs(d) {
     }
     return null;
   };
-  const fmtPct = v => v === null ? '—' : v.toFixed(2)+'%';
-  document.getElementById('m-te30').textContent = fmtPct(lastValid('te30'));
-  document.getElementById('m-te60').textContent = fmtPct(lastValid('te60'));
-  document.getElementById('m-te180').textContent = fmtPct(lastValid('te180'));
-  document.getElementById('m-te360').textContent = fmtPct(lastValid('te360'));
-  document.getElementById('m-slip30').textContent = fmtPct(lastValid('slip30'));
-  document.getElementById('m-slip60').textContent = fmtPct(lastValid('slip60'));
-  document.getElementById('m-slip180').textContent = fmtPct(lastValid('slip180'));
-  document.getElementById('m-slip360').textContent = fmtPct(lastValid('slip360'));
+  const fmt = (v, dec, pre, suf) => v === null ? '—' : (pre || '') + v.toFixed(dec) + (suf || '');
+  const setText = (id, txt) => { const el = document.getElementById(id); if (el) el.textContent = txt; };
+
+  // Variación del NAV contra la observación anterior, calculada sobre toda la data
+  // (no sobre el rango visible, que puede tener un solo punto).
+  const endKey = d.DATES && d.DATES.length ? d.DATES[d.DATES.length - 1] : null;
+  const navChg = endKey ? oneDayReturnAtDate(DATA.nav, DATA.DATES, endKey) : null;
+
+  setText('m-nav', fmt(lastValid('nav'), 4, 'S/ '));
+  const chgEl = document.getElementById('m-nav-chg');
+  if (navChg === null) {
+    chgEl.textContent = '—';
+    chgEl.className   = 'm-sub neu';
+  } else {
+    chgEl.textContent = (navChg>=0?'▲ +':'▼ ')+navChg.toFixed(2)+'% vs día anterior';
+    chgEl.className   = 'm-sub '+(navChg>=0?'pos':'neg');
+  }
+
+  setText('m-dur',  fmt(lastValid('dur'), 2, '', ' a'));
+  setText('m-ytm',  fmt(lastValid('ytm'), 2, '', '%'));
+  setText('m-cup',  fmt(lastValid('cup'), 2, '', '%'));
+
+  setText('m-navb', fmt(lastValid('navb'), 4, 'S/ '));
+  setText('m-durb', fmt(lastValid('durb'), 2, '', ' a'));
+  setText('m-ytmb', fmt(lastValid('ytmb'), 2, '', '%'));
+  setText('m-cupb', fmt(lastValid('cupb'), 2, '', '%'));
+
+  ['te30','te60','te180','te360','slip30','slip60','slip180','slip360'].forEach(k => {
+    setText('m-' + k, fmt(lastValid(k), 2, '', '%'));
+  });
+
   const patV = lastValid('patrimonio');
   const partV = lastValid('participes');
   const volV = lastValid('volumen');
   const opsV = lastValid('operaciones');
-  document.getElementById('m-pat').textContent  = patV  === null ? '—' : 'S/ ' + Math.round(patV).toLocaleString('es-PE');
-  document.getElementById('m-part').textContent = partV === null ? '—' : Math.round(partV).toLocaleString('es-PE');
-  document.getElementById('m-vol').textContent  = volV  === null ? '—' : 'S/ ' + Math.round(volV).toLocaleString('es-PE');
-  document.getElementById('m-ops').textContent  = opsV  === null ? '—' : Math.round(opsV).toLocaleString('es-PE');
+  setText('m-pat',  patV  === null ? '—' : 'S/ ' + Math.round(patV).toLocaleString('es-PE'));
+  setText('m-part', partV === null ? '—' : Math.round(partV).toLocaleString('es-PE'));
+  setText('m-vol',  volV  === null ? '—' : 'S/ ' + Math.round(volV).toLocaleString('es-PE'));
+  setText('m-ops',  opsV  === null ? '—' : Math.round(opsV).toLocaleString('es-PE'));
 }
 
 function setRange(btn, r) {
@@ -1048,20 +1093,65 @@ function syncDateControls() {
 
 // ── Parser Excel / CSV ────────────────────────────────────────────
 function excelDateToStr(serial) {
-  const date = new Date((serial - 25569) * 86400 * 1000);
+  const date = new Date((Math.floor(serial) - 25569) * 86400 * 1000);
   return date.toISOString().slice(0, 10);
+}
+
+// Convierte el valor de la columna Fecha a 'YYYY-MM-DD' (o null si no se reconoce).
+// Acepta: serial de Excel, 'YYYY-MM-DD', 'YYYY/MM/DD' y 'DD/MM/YYYY' (convención peruana).
+function parseDateValue(raw) {
+  if (raw === null || raw === undefined || raw === '') return null;
+  if (typeof raw === 'number') return Number.isFinite(raw) && raw > 20000 ? excelDateToStr(raw) : null;
+  if (raw instanceof Date) return isNaN(raw) ? null : raw.toISOString().slice(0, 10);
+  const s = String(raw).trim();
+  let m = s.match(/^(\d{4})[-\/](\d{1,2})[-\/](\d{1,2})/);
+  if (m) return m[1] + '-' + m[2].padStart(2, '0') + '-' + m[3].padStart(2, '0');
+  m = s.match(/^(\d{1,2})[-\/](\d{1,2})[-\/](\d{4})/);
+  if (m) return m[3] + '-' + m[2].padStart(2, '0') + '-' + m[1].padStart(2, '0');
+  if (/^\d{5}(\.\d+)?$/.test(s)) return excelDateToStr(Number(s));
+  return null;
+}
+
+// Parser CSV con comillas, saltos de línea \r\n y separador ',' ';' o tab (autodetectado).
+function parseCSV(text) {
+  text = text.replace(/^﻿/, '');
+  const firstLine = text.split(/\r?\n/, 1)[0] || '';
+  const delim = [';', '\t', ','].map(c => [c, firstLine.split(c).length]).sort((a, b) => b[1] - a[1])[0][0];
+  const rows = [];
+  let row = [], field = '', inQ = false;
+  for (let i = 0; i < text.length; i++) {
+    const c = text[i];
+    if (inQ) {
+      if (c === '"') { if (text[i + 1] === '"') { field += '"'; i++; } else inQ = false; }
+      else field += c;
+    } else if (c === '"') inQ = true;
+    else if (c === delim) { row.push(field); field = ''; }
+    else if (c === '\n' || c === '\r') {
+      if (c === '\r' && text[i + 1] === '\n') i++;
+      row.push(field); field = ''; rows.push(row); row = [];
+    } else field += c;
+  }
+  if (field !== '' || row.length) { row.push(field); rows.push(row); }
+  return rows.filter(r => r.some(x => String(x).trim() !== ''));
 }
 
 function handleFile(evt) {
   const file = evt.target.files[0];
   if (!file) return;
-  document.getElementById('status-text').textContent = 'Procesando '+file.name+'...';
+  const statusEl = document.getElementById('status-text');
+  const isCsv = /\.csv$/i.test(file.name);
+  if (!isCsv && typeof XLSX === 'undefined') {
+    statusEl.textContent = 'Error: No se pudo cargar el lector de Excel. Verifica tu conexión a internet y vuelve a intentarlo.';
+    return;
+  }
+  statusEl.textContent = 'Procesando '+file.name+'...';
   const reader = new FileReader();
+  reader.onerror = function() { statusEl.textContent = 'Error: no se pudo leer el archivo ' + file.name; };
   reader.onload = function(e) {
     try {
       let rows;
-      if (/\.csv$/i.test(file.name)) {
-        rows = e.target.result.split('\n').map(r => r.split(','));
+      if (isCsv) {
+        rows = parseCSV(e.target.result);
       } else {
         const wb = XLSX.read(e.target.result, {type:'array'});
         const ws = wb.Sheets[wb.SheetNames[0]];
@@ -1070,14 +1160,15 @@ function handleFile(evt) {
 
       // Normaliza encabezados para tolerar acentos, espacios, saltos de línea y símbolos de Excel.
       const norm = v => String(v ?? '')
-        .normalize('NFD').replace(/[\u0300-\u036f]/g,'')
+        .normalize('NFD').replace(/[̀-ͯ]/g,'')
         .toLowerCase().replace(/[^a-z0-9]+/g,'');
       let headerRow = 0;
       let header = (rows[0] || []).map(norm);
       // Busca la fila real de encabezados en las primeras filas del Excel.
       // Esto permite trabajar aunque exista un título o una fila vacía antes de las columnas.
+      // Las celdas vacías ('') se ignoran: '' "contiene" cualquier texto y falseaba el puntaje.
       const headerScore = h => ['fecha','nav','patrimonio','participes','volumen','operaciones','te30dias','te60dias','te180dias','slippage30dias','slippage60dias','dislocation30dias','dislocation60dias','dislocation180dias','volmediana30dias','volmediana60dias','volmediana180dias']
-        .reduce((score, k) => score + (h.some(x => x === k || x.includes(k) || k.includes(x)) ? 1 : 0), 0);
+        .reduce((score, k) => score + (h.some(x => x && (x === k || x.includes(k) || k.includes(x))) ? 1 : 0), 0);
       let bestScore = headerScore(header);
       for (let rr = 1; rr < Math.min(rows.length, 15); rr++) {
         const candidate = (rows[rr] || []).map(norm);
@@ -1092,16 +1183,18 @@ function handleFile(evt) {
           const i = header.indexOf(n);
           if (i >= 0) return i;
         }
-        // 2) Si no hay coincidencia exacta, permite coincidencias parciales.
+        // 2) Si no hay coincidencia exacta, permite coincidencias parciales
+        // (ignorando encabezados vacíos, que de lo contrario coincidirían con todo).
         for (const n of wanted) {
-          const i = header.findIndex(h => h.includes(n) || n.includes(h));
+          const i = header.findIndex(h => h && (h.includes(n) || n.includes(h)));
           if (i >= 0) return i;
         }
         return -1;
       };
       // Conversión numérica robusta: acepta números, porcentajes y formatos con coma decimal.
+      // Devuelve null cuando no hay un número válido (nunca inventa un 0).
       const num = v => {
-        if (typeof v === 'number') return Number.isFinite(v) ? v : 0;
+        if (typeof v === 'number') return Number.isFinite(v) ? v : null;
         let x = String(v ?? '').trim().replace(/%/g,'').replace(/\s/g,'');
         if (!x) return null;
         if (x.includes(',') && x.includes('.')) {
@@ -1152,58 +1245,71 @@ function handleFile(evt) {
       const iBas30 = col('bas 30','bas30');
       const iBas90 = col('bas 90','bas90');
 
-      const data = rows.slice(headerRow + 1).filter(r => r[iDate] !== undefined && r[iDate] !== '' && r[iNav] !== undefined && r[iNav] !== '');
+      if (iDate < 0 || iNav < 0) {
+        throw new Error('no se encontraron las columnas "Fecha" y "NAV" en el archivo');
+      }
+
+      // Filas válidas (fecha reconocible y NAV > 0), ordenadas cronológicamente.
+      const data = rows.slice(headerRow + 1)
+        .map(r => ({ r, date: parseDateValue(r[iDate]), navVal: num(r[iNav]) }))
+        .filter(x => x.date && x.navVal !== null && x.navVal > 0)
+        .sort((a, b) => a.date < b.date ? -1 : a.date > b.date ? 1 : 0);
+      if (!data.length) throw new Error('no se encontraron filas con Fecha y NAV válidos');
+
       const DATES=[],nav=[],vwap=[],navb=[],dur=[],durb=[],ytm=[],ytmb=[],cup=[],cupb=[],patrimonio=[],participes=[],volumen=[],operaciones=[],te30=[],te60=[],te180=[],te360=[],slip30=[],slip60=[],slip180=[],slip360=[],dis30=[],dis60=[],dis180=[],dis360=[],volmed30=[],volmed60=[],volmed180=[],volmed360=[],bas7=[],bas30=[],bas90=[],etf_ac=[],bench_ac=[],drawdown=[],maximumDrawdown=[];
 
-      data.forEach(r => {
-        const rawDate = r[iDate];
-        const parsed  = typeof rawDate === 'number' ? excelDateToStr(rawDate) : String(rawDate).slice(0,10);
-        DATES.push(parsed);
-        nav.push(parseFloat(r[iNav])||0);
-        vwap.push(iVwap>=0 ? num(r[iVwap]) : null);
-        navb.push(iNavb>=0 ? num(r[iNavb]) : null);
-        dur.push(iDur>=0  ? (parseFloat(r[iDur])||4.5)  : 4.5);
-        durb.push(iDurb>=0 ? (parseFloat(r[iDurb])||dur[dur.length-1]) : dur[dur.length-1]);
-        ytm.push(iYtm>=0  ? num(r[iYtm]) : 6.5);
-        ytmb.push(iYtmb>=0 ? num(r[iYtmb]) : ytm[ytm.length-1]);
-        cup.push(iCup>=0  ? num(r[iCup]) : 5.5);
-        cupb.push(iCupb>=0 ? num(r[iCupb]) : cup[cup.length-1]);
-        patrimonio.push(iPatrimonio>=0 ? (num(r[iPatrimonio])) : 0);
-        participes.push(iParticipes>=0 ? (num(r[iParticipes])) : 0);
-        volumen.push(iVol>=0 ? (num(r[iVol])) : 0);
-        operaciones.push(iOps>=0 ? (num(r[iOps])) : 0);
-        te30.push(iTe30>=0 ? (num(r[iTe30])) : 0);
-        te60.push(iTe60>=0 ? (num(r[iTe60])) : 0);
-        te180.push(iTe180>=0 ? (num(r[iTe180])) : 0);
-        te360.push(iTe360>=0 ? (num(r[iTe360])) : 0);
-        slip30.push(iSlip30>=0 ? (num(r[iSlip30])) : 0);
-        slip60.push(iSlip60>=0 ? (num(r[iSlip60])) : 0);
-        slip180.push(iSlip180>=0 ? (num(r[iSlip180])) : 0);
-        slip360.push(iSlip360>=0 ? (num(r[iSlip360])) : 0);
-        const dis30Val = iDis30 >= 0 ? num(r[iDis30]) : null;
-        const dis60Val = iDis60 >= 0 ? num(r[iDis60]) : null;
-        const dis180Val = iDis180 >= 0 ? num(r[iDis180]) : null;
-        const dis360Val = iDis360 >= 0 ? num(r[iDis360]) : null;
-        dis30.push(dis30Val !== null ? dis30Val * 100 : null);
-        dis60.push(dis60Val !== null ? dis60Val * 100 : null);
-        dis180.push(dis180Val !== null ? dis180Val * 100 : null);
-        dis360.push(dis360Val !== null ? dis360Val * 100 : null);
-        volmed30.push(iVolMed30>=0 ? num(r[iVolMed30]) : null);
-        volmed60.push(iVolMed60>=0 ? num(r[iVolMed60]) : null);
-        volmed180.push(iVolMed180>=0 ? num(r[iVolMed180]) : null);
-        volmed360.push(iVolMed360>=0 ? num(r[iVolMed360]) : null);
-        const b7  = iBas7  >= 0 ? num(r[iBas7])  : null;
-        const b30 = iBas30 >= 0 ? num(r[iBas30]) : null;
-        const b90 = iBas90 >= 0 ? num(r[iBas90]) : null;
-        bas7.push(b7   !== null ? b7  * BAS_FACTOR : null);
-        bas30.push(b30 !== null ? b30 * BAS_FACTOR : null);
-        bas90.push(b90 !== null ? b90 * BAS_FACTOR : null);
-        // Retorno acumulado: usa columna si existe, sino calcula desde NAV
-        etf_ac.push(iEtfAc>=0   ? parseFloat(r[iEtfAc])||0   : parseFloat(((nav[nav.length-1]/nav[0]-1)*100).toFixed(4)));
-        bench_ac.push(iBenchAc>=0 ? parseFloat(r[iBenchAc])||0 : parseFloat(((navb[navb.length-1]/navb[0]-1)*100).toFixed(4)));
-        drawdown.push(iDrawdown>=0 ? num(r[iDrawdown]) : null);
-        maximumDrawdown.push(iMaxDrawdown>=0 ? num(r[iMaxDrawdown]) : null);
+      data.forEach(({ r, date, navVal }) => {
+        // Valor numérico de una columna; null si la columna no existe o la celda está vacía.
+        const v = i => i >= 0 ? num(r[i]) : null;
+        const scaled = (i, f) => { const x = v(i); return x !== null ? x * f : null; };
+
+        DATES.push(date);
+        nav.push(navVal);
+        vwap.push(v(iVwap));
+        navb.push(v(iNavb));
+        dur.push(v(iDur));
+        durb.push(v(iDurb));
+        ytm.push(v(iYtm));
+        ytmb.push(v(iYtmb));
+        cup.push(v(iCup));
+        cupb.push(v(iCupb));
+        patrimonio.push(v(iPatrimonio));
+        participes.push(v(iParticipes));
+        volumen.push(v(iVol));
+        operaciones.push(v(iOps));
+        te30.push(v(iTe30));
+        te60.push(v(iTe60));
+        te180.push(v(iTe180));
+        te360.push(v(iTe360));
+        slip30.push(v(iSlip30));
+        slip60.push(v(iSlip60));
+        slip180.push(v(iSlip180));
+        slip360.push(v(iSlip360));
+        dis30.push(scaled(iDis30, 100));
+        dis60.push(scaled(iDis60, 100));
+        dis180.push(scaled(iDis180, 100));
+        dis360.push(scaled(iDis360, 100));
+        volmed30.push(v(iVolMed30));
+        volmed60.push(v(iVolMed60));
+        volmed180.push(v(iVolMed180));
+        volmed360.push(v(iVolMed360));
+        bas7.push(scaled(iBas7, BAS_FACTOR));
+        bas30.push(scaled(iBas30, BAS_FACTOR));
+        bas90.push(scaled(iBas90, BAS_FACTOR));
+        // Retorno acumulado: usa la columna si existe; si no, se calcula desde el NAV.
+        etf_ac.push(iEtfAc >= 0 ? v(iEtfAc) : parseFloat(((navVal / data[0].navVal - 1) * 100).toFixed(4)));
+        bench_ac.push(iBenchAc >= 0 ? v(iBenchAc) : null);   // si no hay columna, se calcula tras el bucle
+        drawdown.push(iDrawdown >= 0 ? v(iDrawdown) : null);
+        maximumDrawdown.push(iMaxDrawdown >= 0 ? v(iMaxDrawdown) : null);
       });
+
+      // Retorno acumulado del benchmark desde NAV_Benchmark (primer valor válido como base).
+      if (iBenchAc < 0) {
+        const base = navb.find(x => x !== null && x > 0);
+        navb.forEach((x, j) => {
+          bench_ac[j] = (base && x !== null && x > 0) ? parseFloat(((x / base - 1) * 100).toFixed(4)) : null;
+        });
+      }
 
       // Si las columnas de Drawdown no existen, se calculan a partir del NAV.
       if (iDrawdown < 0 || iMaxDrawdown < 0) {
@@ -1220,17 +1326,18 @@ function handleFile(evt) {
       DATA = {DATES, nav, vwap, navb, dur, durb, ytm, ytmb, cup, cupb, patrimonio, participes, volumen, operaciones, te30, te60, te180, te360, slip30, slip60, slip180, slip360, dis30, dis60, dis180, dis360, volmed30, volmed60, volmed180, volmed360, etf_ac, bench_ac, drawdown, maximumDrawdown, bas7, bas30, bas90};
       document.getElementById('status-text').textContent = '✓ '+file.name+' — '+data.length+' días cargados | YTM: '+(iYtm>=0?'ETFPESOV ✓':'—')+'/'+(iYtmb>=0?'Benchmark ✓':'—')+' | Cupón: '+(iCup>=0?'ETFPESOV ✓':'—')+'/'+(iCupb>=0?'Benchmark ✓':'—')+' | NAV/VWAP: '+(iNav>=0?'✓':'—')+'/'+(iVwap>=0?'✓':'—')+' | TE: '+(iTe30>=0?'✓':'—')+'/'+(iTe60>=0?'✓':'—')+'/'+(iTe180>=0?'✓':'—')+'/'+(iTe360>=0?'✓':'—')+' | Slippage: '+(iSlip30>=0?'✓':'—')+'/'+(iSlip60>=0?'✓':'—')+'/'+(iSlip180>=0?'✓':'—')+'/'+(iSlip360>=0?'✓':'—')+' | Drawdown: '+(iDrawdown>=0?'✓':'—')+'/'+(iMaxDrawdown>=0?'✓':'—')+' | Dislocation: '+(iDis30>=0?'✓':'—')+'/'+(iDis60>=0?'✓':'—')+'/'+(iDis180>=0?'✓':'—')+'/'+(iDis360>=0?'✓':'—')+' | Vol Mediana: '+(iVolMed30>=0?'✓':'—')+'/'+(iVolMed60>=0?'✓':'—')+'/'+(iVolMed180>=0?'✓':'—')+'/'+(iVolMed360>=0?'✓':'—');
       document.getElementById('nav-date').textContent = DATES[0]+' – '+DATES[DATES.length-1];
+      setDataBadge(false);
+      // Los datos nuevos pueden tener otro período: reinicia el selector Desde/Hasta.
+      document.getElementById('dateFrom').value = '';
+      document.getElementById('dateTo').value = '';
       syncDateControls();
       renderCharts();
     } catch(err) {
       document.getElementById('status-text').textContent = 'Error: '+err.message;
     }
   };
-  if (/\.csv$/i.test(file.name)) reader.readAsText(file);
-  else {
-    if (typeof XLSX === 'undefined') throw new Error('No se pudo cargar el lector de Excel. Verifica tu conexión a internet y vuelve a intentarlo.');
-    reader.readAsArrayBuffer(file);
-  }
+  if (isCsv) reader.readAsText(file);
+  else reader.readAsArrayBuffer(file);
 }
 
 
@@ -1238,7 +1345,7 @@ function handleFile(evt) {
 async function loadDefaultExcel() {
   try {
     document.getElementById('status-text').textContent =
-      'Cargando Data-ETFPESOV.xlsx...';
+      'Mostrando datos de ejemplo · cargando Data-ETFPESOV.xlsx...';
 
     const response = await fetch(
       './Data-ETFPESOV.xlsx?v=' + Date.now(),
@@ -1271,7 +1378,7 @@ async function loadDefaultExcel() {
   } catch (err) {
     console.error('Error cargando Data-ETFPESOV.xlsx:', err);
     document.getElementById('status-text').textContent =
-      'Error al cargar Data-ETFPESOV.xlsx: ' + err.message;
+      'Error al cargar Data-ETFPESOV.xlsx: ' + err.message + ' · se muestran datos de ejemplo';
   }
 }
 
@@ -1284,6 +1391,7 @@ dz.addEventListener('drop', e => {
   if (f) { const dt = new DataTransfer(); dt.items.add(f); document.getElementById('fileInput').files = dt.files; handleFile({target:{files:dt.files}}); }
 });
 
+setDataBadge(true);   // hasta que se cargue el Excel, lo que se ve es data de ejemplo
 syncDateControls();
 renderCharts();
 
