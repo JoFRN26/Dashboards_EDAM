@@ -5,6 +5,7 @@
 
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="color-scheme" content="light dark">
 
 <title>ETFPESOV — Bond Composition &amp; Benchmark</title>
 
@@ -21,50 +22,95 @@
 
 <style>
 
+*, *::before, *::after {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
 :root {
-    --background: #f8f8f6;
-    --card: #ffffff;
+    --bg: #f8f8f6;
+    --surface: #ffffff;
     --surface2: #f2f1ee;
-
-    --text: #1a1a18;
-    --muted: #6b6b67;
-    --hint: #9a9a96;
-
     --border: rgba(0,0,0,0.10);
     --border-md: rgba(0,0,0,0.18);
+    --text: #1a1a18;
+    --text-sec: #5c5c58;
+    --text-hint: #6e6e6a;
 
-    --primary: #1F4E79;
-    --primary-bg: #e8eef3;
-    --primary-text: #163449;
-
-    --bench: #6b6b67;
-    --bench-soft: #C0BFB8;
-    --primary-soft: #7FA6C9;
-
+    --blue: #1F4E79;
+    --blue-bg: #e8eef3;
+    --blue-text: #163449;
     --green: #0F6E56;
     --red: #A32D2D;
     --amber: #BA7517;
+    --amber-bg: #faeeda;
+    --amber-text: #633806;
 
     --radius: 8px;
     --radius-lg: 12px;
+
+    /* Colores de los gráficos (se leen desde JS, así cambian con el tema) */
+    --c-etf: #1F4E79;          /* ETFPESOV */
+    --c-bench: #8a8984;        /* Benchmark */
+    --c-valmer: #E08A00;       /* curva VALMER */
+    --c-mef: #00916B;          /* curva MEF */
+    --c-tick: #5c5c58;
+    --c-grid: rgba(0,0,0,0.07);
+    --c-zero: rgba(0,0,0,0.30);
 }
 
-* {
-    box-sizing: border-box;
+@media (prefers-color-scheme: dark) {
+    :root {
+        --bg: #1c1c1a; --surface: #252523; --surface2: #2e2e2b;
+        --border: rgba(255,255,255,0.10); --border-md: rgba(255,255,255,0.18);
+        --text: #f0efec; --text-sec: #a8a8a2; --text-hint: #8d8d87;
+        --blue: #6FA0C7; --blue-bg: #16283b; --blue-text: #a9cbe4;
+        --green: #1D9E75; --red: #E24B4A; --amber: #EF9F27;
+        --amber-bg: #3d2408; --amber-text: #fac775;
+
+        --c-etf: #7FB0D8; --c-bench: #9a9a94;
+        --c-valmer: #F2A33A; --c-mef: #3FCB9F;
+        --c-tick: #a8a8a2; --c-grid: rgba(255,255,255,0.08); --c-zero: rgba(255,255,255,0.35);
+    }
+}
+
+html {
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif;
+    font-size: 15px;
+    background: var(--bg);
+    color: var(--text);
+    scroll-behavior: smooth;
 }
 
 body {
-    margin: 0;
-    background: var(--background);
-    color: var(--text);
-    font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif;
-    font-size: 15px;
+    min-height: 100vh;
+}
+
+button {
+    font-family: inherit;
+}
+
+:focus-visible {
+    outline: 2px solid var(--blue);
+    outline-offset: 2px;
 }
 
 .container {
-    max-width: 1500px;
-    margin: auto;
+    max-width: 1200px;
+    margin: 0 auto;
     padding: 2rem 1.5rem;
+}
+
+.ic {
+    width: 14px;
+    height: 14px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    flex-shrink: 0;
 }
 
 
@@ -75,24 +121,58 @@ body {
 .header {
     display: flex;
     justify-content: space-between;
-    align-items: flex-end;
+    align-items: flex-start;
+    flex-wrap: wrap;
     gap: 1rem;
-    margin-bottom: 1.25rem;
-    padding-bottom: 1.25rem;
-    border-bottom: 0.5px solid var(--border);
+    margin-bottom: 1rem;
 }
 
 .title {
     font-size: 20px;
-    font-weight: 600;
-    margin: 0;
-    letter-spacing: -0.01em;
+    font-weight: 500;
 }
 
 .subtitle {
-    color: var(--muted);
+    color: var(--text-sec);
     font-size: 13px;
-    margin-top: 4px;
+    margin-top: 3px;
+}
+
+.badges {
+    display: flex;
+    gap: 6px;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: flex-end;
+}
+
+.badge {
+    font-size: 12px;
+    font-weight: 500;
+    padding: 3px 10px;
+    border-radius: var(--radius);
+    background: var(--blue-bg);
+    color: var(--blue-text);
+}
+
+.btn-sec {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 12px;
+    font-weight: 500;
+    padding: 4px 12px;
+    border-radius: var(--radius);
+    border: 1px solid var(--border-md);
+    background: transparent;
+    color: var(--text);
+    text-decoration: none;
+    cursor: pointer;
+    transition: background 0.12s;
+}
+
+.btn-sec:hover {
+    background: var(--surface2);
 }
 
 
@@ -104,9 +184,9 @@ body {
     display: flex;
     align-items: center;
     gap: 7px;
-    color: var(--muted);
+    color: var(--text-sec);
     font-size: 12px;
-    margin-bottom: 1.25rem;
+    margin-top: 8px;
 }
 
 .status::before {
@@ -118,125 +198,266 @@ body {
     flex-shrink: 0;
 }
 
+/* Estados del indicador: cargando / error */
+
+.status.warn::before { background: var(--amber); }
+.status.err::before  { background: var(--red); }
+.status.err { color: var(--red); }
+
+/* Avisos de calidad de datos (solo aparecen si hay algo que advertir) */
+
+.status-warn {
+    color: var(--amber);
+    font-size: 12px;
+    line-height: 1.5;
+    margin-top: 6px;
+    white-space: pre-line;
+}
+
+.status-warn:empty {
+    display: none;
+}
+
 
 /* =========================
-   DATE SELECTOR
+   BARRA FIJA: secciones + fecha
 ========================= */
 
-.date-bar {
+.toolbar {
+    position: sticky;
+    top: 0;
+    z-index: 30;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    margin: 0 -0.75rem 0.5rem;
+    padding: 0.55rem 0.75rem;
+    background: var(--bg);
+    background: color-mix(in srgb, var(--bg) 92%, transparent);
+    -webkit-backdrop-filter: blur(8px);
+    backdrop-filter: blur(8px);
+    border-top: 1px solid var(--border);
+    border-bottom: 1px solid var(--border);
+}
+
+.toc {
+    display: flex;
+    gap: 2px;
+    flex-wrap: wrap;
+}
+
+.toc a {
+    font-size: 12.5px;
+    font-weight: 500;
+    color: var(--text-sec);
+    text-decoration: none;
+    padding: 4px 10px;
+    border-radius: var(--radius);
+}
+
+.toc a:hover {
+    background: var(--surface2);
+    color: var(--text);
+}
+
+.toc a.active {
+    background: var(--blue-bg);
+    color: var(--blue-text);
+}
+
+.tools {
     display: flex;
     align-items: center;
-    gap: 10px;
-    margin-bottom: 1.25rem;
+    gap: 6px;
 }
 
-.date-label {
-    font-size: 12.5px;
+.tool-label {
+    font-size: 12px;
     font-weight: 600;
-    color: var(--muted);
+    color: var(--text-sec);
 }
 
-select {
-    font-family: inherit;
-    border: 0.5px solid var(--border-md);
-    background: var(--card);
-    color: var(--text);
+.date-select,
+.search-input {
+    font: inherit;
+    font-size: 12px;
+    padding: 4px 8px;
     border-radius: var(--radius);
-    padding: 8px 12px;
-    font-size: 13px;
+    border: 1px solid var(--border-md);
+    background: transparent;
+    color: var(--text);
+    color-scheme: light dark;
+}
+
+.date-select {
     cursor: pointer;
-    transition: border-color 0.12s;
 }
 
-select:hover {
-    border-color: var(--primary);
+.date-select:hover,
+.search-input:hover {
+    border-color: var(--blue);
 }
 
-select:focus-visible {
-    outline: 2px solid var(--primary);
-    outline-offset: 1px;
+.date-select option {
+    background: var(--surface);
+    color: var(--text);
+}
+
+.step-btn {
+    font-size: 12px;
+    padding: 4px 9px;
+    border-radius: var(--radius);
+    border: 1px solid var(--border-md);
+    background: transparent;
+    color: var(--text-sec);
+    cursor: pointer;
+    white-space: nowrap;
+    transition: background 0.12s;
+}
+
+.step-btn:hover:not(:disabled) {
+    background: var(--surface2);
+}
+
+.step-btn:disabled {
+    opacity: 0.4;
+    cursor: default;
+}
+
+.step-btn .ic {
+    display: block;
 }
 
 
 /* =========================
-   KPI CARDS
+   SECCIONES
 ========================= */
 
-.cards {
-    display: grid;
-    grid-template-columns: repeat(4, 1fr);
-    gap: 10px;
-    margin-bottom: 1.25rem;
+.sec {
+    scroll-margin-top: 64px;
 }
 
-.card {
-    background: var(--surface2);
-    border-radius: var(--radius);
-    padding: 14px 16px;
-}
-
-.card-label {
-    color: var(--muted);
-    font-size: 12px;
-    margin-bottom: 5px;
-}
-
-.card-value {
-    font-family: 'JetBrains Mono', ui-monospace, monospace;
-    font-size: 22px;
-    font-weight: 500;
-    line-height: 1.2;
-    letter-spacing: -0.02em;
-    font-variant-numeric: tabular-nums;
-}
-
-.card-note {
-    color: var(--hint);
-    font-size: 11px;
-    margin-top: 4px;
-}
-
-/* Tarjeta principal — el dato que se lee primero */
-
-.card.card-hero {
-    background: var(--primary-bg);
-}
-
-.card.card-hero .card-label {
-    font-size: 12.5px;
+.sec-title {
+    font-size: 16px;
     font-weight: 600;
-    color: var(--primary-text);
-}
-
-.card.card-hero .card-value {
-    font-size: 32px;
-    font-weight: 600;
+    margin: 1.75rem 0 0.9rem;
 }
 
 
 /* =========================
-   PANELS
+   TARJETAS COMPARATIVAS ETFPESOV vs BENCHMARK
+========================= */
+
+.cmp-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+    margin-bottom: 1rem;
+}
+
+.cmp {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+}
+
+.cmp-label {
+    font-size: 12.5px;
+    font-weight: 600;
+    color: var(--text-sec);
+    padding: 10px 14px 8px;
+}
+
+.cmp-band {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 8px;
+    padding: 8px 14px;
+}
+
+.cmp-etf   { background: var(--blue-bg); }
+.cmp-bench { background: var(--surface2); }
+
+.cmp-tag {
+    font-size: 11.5px;
+    font-weight: 500;
+    color: var(--text-sec);
+}
+
+.cmp-val {
+    font-family: 'JetBrains Mono', ui-monospace, monospace;
+    letter-spacing: -0.02em;
+    color: var(--text);
+}
+
+.cmp-etf .cmp-val   { font-size: 22px; font-weight: 600; }
+.cmp-bench .cmp-val { font-size: 16px; font-weight: 500; color: var(--text-sec); }
+.cmp-hero .cmp-etf .cmp-val { font-size: 26px; }
+
+.cmp-foot {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 8px;
+    flex-wrap: wrap;
+    padding: 8px 14px 10px;
+    font-size: 12px;
+    color: var(--text-sec);
+    margin-top: auto;
+}
+
+.cmp-foot.warn {
+    color: var(--amber);
+}
+
+.cmp-delta {
+    font-family: 'JetBrains Mono', ui-monospace, monospace;
+    font-weight: 500;
+    color: var(--text);
+}
+
+
+/* =========================
+   PANELES
 ========================= */
 
 .panel {
-    background: var(--card);
-    border: 0.5px solid var(--border);
+    background: var(--surface);
+    border: 1px solid var(--border);
     border-radius: var(--radius-lg);
     padding: 1rem 1.25rem;
     margin-bottom: 1rem;
 }
 
 .panel-title {
-    font-size: 13px;
+    font-size: 13.5px;
     font-weight: 500;
     color: var(--text);
-    margin: 0 0 12px;
+    margin-bottom: 10px;
+}
+
+.panel-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-bottom: 10px;
+}
+
+.panel-head .panel-title {
+    margin-bottom: 0;
 }
 
 /* Panel destacado — la vista principal del dashboard */
 
 .panel-primary {
-    border-top: 3px solid var(--primary);
+    border-top: 3px solid var(--blue);
 }
 
 .panel-primary .panel-title {
@@ -246,7 +467,7 @@ select:focus-visible {
 
 
 /* =========================
-   CHARTS
+   GRÁFICOS
 ========================= */
 
 .main-chart {
@@ -264,15 +485,30 @@ select:focus-visible {
 }
 
 .chart-note {
-    color: var(--hint);
-    font-size: 11px;
+    color: var(--text-hint);
+    font-size: 12px;
     margin: 10px 2px 0;
     line-height: 1.5;
 }
 
+/* Gráfico sin datos (columna ausente o vacía) */
+
+.chart-empty {
+    height: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 0 1rem;
+    border-radius: var(--radius);
+    background: var(--surface2);
+    color: var(--text-hint);
+    font-size: 13px;
+}
+
 
 /* =========================
-   TABLE
+   TABLA
 ========================= */
 
 .table-container {
@@ -290,14 +526,22 @@ table {
 th {
     position: sticky;
     top: 0;
-    background: var(--card);
-    color: var(--muted);
-    font-size: 11px;
+    background: var(--surface);
+    color: var(--text-sec);
+    font-size: 11.5px;
     font-weight: 500;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
     text-align: right;
     padding: 11px 14px;
-    border-bottom: 0.5px solid var(--border-md);
+    border-bottom: 1px solid var(--border-md);
     z-index: 1;
+    cursor: pointer;
+    user-select: none;
+}
+
+th:hover {
+    color: var(--text);
 }
 
 th:first-child,
@@ -305,9 +549,17 @@ th:nth-child(2) {
     text-align: left;
 }
 
+th[aria-sort="ascending"]::after  { content: " ▲"; font-size: 9px; }
+th[aria-sort="descending"]::after { content: " ▼"; font-size: 9px; }
+
+th[aria-sort="ascending"],
+th[aria-sort="descending"] {
+    color: var(--blue-text);
+}
+
 td {
     padding: 10px 14px;
-    border-bottom: 0.5px solid var(--border);
+    border-bottom: 1px solid var(--border);
     text-align: left;
     color: var(--text);
 }
@@ -343,18 +595,24 @@ tbody tr:hover td {
     background: var(--surface2);
 }
 
+.no-results td {
+    text-align: center;
+    color: var(--text-hint);
+    padding: 22px 14px;
+}
+
 
 /* =========================
-   EMPTY SCREEN
+   PANTALLA VACÍA / ERROR
 ========================= */
 
 .empty {
     text-align: center;
     padding: 70px 24px;
-    color: var(--muted);
+    color: var(--text-sec);
     font-size: 13px;
-    background: var(--card);
-    border: 0.5px solid var(--border);
+    background: var(--surface);
+    border: 1px solid var(--border);
     border-radius: var(--radius-lg);
 }
 
@@ -366,26 +624,109 @@ tbody tr:hover td {
     margin-bottom: 6px;
 }
 
+.empty .empty-msg {
+    display: block;
+    max-width: 560px;
+    margin: 0 auto;
+    white-space: pre-line;
+    line-height: 1.6;
+}
+
+.empty.is-error strong {
+    color: var(--red);
+}
+
+.load-btn {
+    margin-top: 18px;
+    padding: 8px 18px;
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--text);
+    background: transparent;
+    border: 1px solid var(--border-md);
+    border-radius: var(--radius);
+    cursor: pointer;
+    transition: background 0.12s;
+}
+
+.load-btn:hover {
+    background: var(--surface2);
+}
+
+.empty .empty-hint {
+    display: block;
+    margin-top: 10px;
+    color: var(--text-hint);
+    font-size: 12px;
+}
+
+/* Al arrastrar un archivo sobre la página */
+
+.drag-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 100;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    background: rgba(15,30,45,0.55);
+    color: #fff;
+    font-size: 18px;
+    font-weight: 600;
+}
+
+.drag-overlay.on {
+    display: flex;
+}
+
+
+/* =========================
+   PIE
+========================= */
+
+.footer {
+    margin-top: 2rem;
+    padding-top: 1rem;
+    border-top: 1px solid var(--border);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.footer p {
+    font-size: 12px;
+    color: var(--text-hint);
+}
+
 
 /* =========================
    RESPONSIVE
 ========================= */
 
-@media (max-width: 900px) {
+@media (max-width: 1000px) {
 
-    .cards {
+    .toc {
+        display: none;
+    }
+
+    .tools {
+        margin-left: auto;
+    }
+
+    .cmp-grid {
         grid-template-columns: repeat(2, 1fr);
     }
+
+}
+
+@media (max-width: 800px) {
 
     .two-columns {
         grid-template-columns: 1fr;
     }
 
-    .header {
-        flex-direction: column;
-        align-items: flex-start;
-        gap: 12px;
-    }
 }
 
 @media (max-width: 520px) {
@@ -394,17 +735,36 @@ tbody tr:hover td {
         padding: 1rem;
     }
 
-    .cards {
-        grid-template-columns: 1fr 1fr;
+    .cmp-grid {
+        grid-template-columns: 1fr;
     }
 
-    .card-value {
-        font-size: 19px;
+    .tool-label {
+        display: none;
     }
 
-    .card.card-hero .card-value {
-        font-size: 26px;
+    .toolbar {
+        padding-left: 1rem;
+        padding-right: 1rem;
     }
+
+    .tools {
+        width: 100%;
+    }
+
+    .date-select {
+        flex: 1;
+        min-width: 0;
+    }
+
+}
+
+@media (prefers-reduced-motion: reduce) {
+
+    html {
+        scroll-behavior: auto;
+    }
+
 }
 
 </style>
@@ -421,7 +781,7 @@ tbody tr:hover td {
 
     <div class="header">
 
-        <div>
+        <div class="header-left">
 
             <h1 class="title">
                 ETFPESOV — Composición y benchmark
@@ -431,19 +791,41 @@ tbody tr:hover td {
                 Detalle de bonos, curva soberana y diferencias de peso frente al benchmark
             </div>
 
+            <!-- STATUS -->
+
+            <div id="status" class="status warn" aria-live="polite">
+                Cargando datos...
+            </div>
+
+            <div id="statusWarn" class="status-warn" role="status"></div>
+
+        </div>
+
+        <div class="badges">
+
+            <span class="badge">Renta fija</span>
+
+            <label class="btn-sec" for="fileInput" title="Cargar otro archivo .xlsx / .csv (también puedes arrastrarlo a la página)">
+                <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2M7 9l5-5 5 5M12 4v12"/></svg>
+                Cargar archivo
+            </label>
+
+            <a class="btn-sec" href="../" title="Volver al dashboard de gestión">
+                <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg>
+                Dashboard de gestión
+            </a>
+
         </div>
 
     </div>
 
 
-    <!-- STATUS -->
+    <input type="file" id="fileInput" accept=".xlsx,.xls,.csv" hidden>
 
-    <div id="status" class="status">
-        Cargando datos...
-    </div>
+    <div class="drag-overlay" id="dragOverlay">Suelta el archivo .xlsx / .csv para cargarlo</div>
 
 
-    <!-- EMPTY -->
+    <!-- EMPTY / ERROR -->
 
     <div id="emptyScreen" class="empty">
 
@@ -451,7 +833,7 @@ tbody tr:hover td {
             Cargando dashboard
         </strong>
 
-        Los datos se están cargando automáticamente.
+        <span class="empty-msg">Los datos se están cargando automáticamente.</span>
 
     </div>
 
@@ -461,266 +843,257 @@ tbody tr:hover td {
     <div id="dashboard" style="display:none;">
 
 
-        <!-- DATE -->
+        <!-- BARRA FIJA: secciones y fecha -->
 
-        <div class="date-bar">
+        <div class="toolbar" id="toolbar">
 
-            <label class="date-label" for="dateSelector">
-                Fecha
-            </label>
+            <nav class="toc" aria-label="Secciones">
+                <a href="#sec-resumen"     data-sec="sec-resumen">Resumen</a>
+                <a href="#sec-curvas"      data-sec="sec-curvas">Curvas</a>
+                <a href="#sec-composicion" data-sec="sec-composicion">Composición</a>
+                <a href="#sec-detalle"     data-sec="sec-detalle">Detalle de bonos</a>
+            </nav>
 
-            <select id="dateSelector"></select>
+            <div class="tools">
+
+                <label class="tool-label" for="dateSelector">Fecha</label>
+
+                <button type="button" class="step-btn" id="prevDate" aria-label="Fecha anterior" title="Fecha anterior">
+                    <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg>
+                </button>
+
+                <select id="dateSelector" class="date-select"></select>
+
+                <button type="button" class="step-btn" id="nextDate" aria-label="Fecha siguiente" title="Fecha siguiente">
+                    <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>
+                </button>
+
+                <button type="button" class="step-btn" id="lastDate" title="Ir a la fecha más reciente">Último dato</button>
+
+            </div>
 
         </div>
 
 
-        <!-- KPI CARDS -->
+        <!-- ═══ RESUMEN ═══ -->
 
-        <div class="cards">
+        <section class="sec" id="sec-resumen">
+
+            <h2 class="sec-title">Resumen</h2>
+
+            <div class="cmp-grid" id="cmp-grid"></div>
+
+        </section>
 
 
-            <!-- PESO ETF -->
+        <!-- ═══ CURVAS ═══ -->
 
-            <div class="card card-hero">
+        <section class="sec" id="sec-curvas">
 
-                <div class="card-label">
-                    Peso ETFPESOV
+            <h2 class="sec-title">Curvas</h2>
+
+            <!-- CURVA SOBERANA -->
+
+            <div class="panel panel-primary">
+
+                <div class="panel-title">
+                    Curva soberana
                 </div>
 
                 <div
-                    id="kpiETF"
-                    class="card-value"
-                >
-                    —
-                </div>
+                    id="curveChart"
+                    class="main-chart"
+                    role="img"
+                    aria-label="Curva soberana: YTM por vencimiento de cada bono, con ETFPESOV y Benchmark"
+                ></div>
 
-                <div class="card-note">
-                    invertido en bonos
-                </div>
+                <div class="chart-note">
 
-            </div>
+                    X: Vencimiento ·
+                    Y: YTM ·
+                    Cada punto representa un bono; ETFPESOV y Benchmark muestran sus métricas agregadas ·
+                    Data de la SBS desde el 14/09/26.
 
-
-            <!-- PESO BENCHMARK -->
-
-            <div class="card">
-
-                <div class="card-label">
-                    Peso Benchmark
-                </div>
-
-                <div
-                    id="kpiBenchmark"
-                    class="card-value"
-                >
-                    —
                 </div>
 
             </div>
 
 
-            <!-- NÚMERO DE BONOS -->
-
-            <div class="card">
-
-                <div class="card-label">
-                    N.º Bonos
-                </div>
-
-                <div
-                    id="kpiBonds"
-                    class="card-value"
-                >
-                    —
-                </div>
-
-                <div class="card-note">
-                    ETFPESOV / Total base
-                </div>
-
-            </div>
-
-
-            <!-- CASH -->
-
-            <div class="card">
-
-                <div class="card-label">
-                    Cash
-                </div>
-
-                <div
-                    id="kpiCash"
-                    class="card-value"
-                >
-                    —
-                </div>
-
-            </div>
-
-
-        </div>
-
-
-        <!-- CURVA SOBERANA -->
-
-        <div class="panel panel-primary">
-
-            <div class="panel-title">
-                Curva soberana
-            </div>
-
-            <div
-                id="curveChart"
-                class="main-chart"
-            ></div>
-
-            <div class="chart-note">
-
-                X: Vencimiento ·
-                Y: YTM ·
-                Cada punto representa un bono; ETFPESOV y Benchmark muestran sus métricas agregadas ·
-                Data de la SBS desde el 14/09/26.
-
-            </div>
-
-        </div>
-
-
-        <!-- CURVA SOBERANA POR DURACIÓN VALMER -->
-
-        <div class="panel">
-
-            <div class="panel-title">
-                Curva soberana por duración — VALMER y MEF vs ETFPESOV y Benchmark
-            </div>
-
-            <div
-                id="durationCurveChart"
-                class="main-chart"
-            ></div>
-
-            <div class="chart-note">
-
-                X: Duración ·
-                Y: YTM ·
-                Curvas de bonos según VALMER y MEF; ETFPESOV y Benchmark muestran sus métricas agregadas ·
-                Data de la SBS desde el 14/09/26.
-
-            </div>
-
-        </div>
-
-        <!-- SPREAD DEL FONDO VS CURVA -->
-
-        <div class="panel">
-
-            <div class="panel-title">
-                Spread ETFPESOV vs curva soberana — histórico
-            </div>
-
-            <div
-                id="spreadHistoryChart"
-                class="main-chart"
-            ></div>
-
-            <div class="chart-note">
-
-                YTM del ETFPESOV menos el YTM de la curva interpolado a la duración del fondo ·
-                Positivo = el fondo rinde más que la curva a su misma duración ·
-                La línea punteada marca la fecha seleccionada ·
-                Data de la SBS desde el 14/09/26.
-
-            </div>
-
-        </div>
-        
-        <!-- TWO CHARTS -->
-
-        <div class="two-columns">
-
-
-            <!-- DIFERENCIA -->
+            <!-- CURVA SOBERANA POR DURACIÓN -->
 
             <div class="panel">
 
                 <div class="panel-title">
-                    Diferencia de pesos
+                    Curva soberana por duración — VALMER y MEF vs ETFPESOV y Benchmark
                 </div>
 
                 <div
-                    id="differenceChart"
-                    class="small-chart"
+                    id="durationCurveChart"
+                    class="main-chart"
+                    role="img"
+                    aria-label="Curva soberana por duración: YTM según VALMER y MEF, con ETFPESOV y Benchmark"
                 ></div>
+
+                <div class="chart-note">
+
+                    X: Duración ·
+                    Y: YTM ·
+                    Curvas de bonos según VALMER y MEF; ETFPESOV y Benchmark muestran sus métricas agregadas ·
+                    Data de la SBS desde el 14/09/26.
+
+                </div>
 
             </div>
 
 
-            <!-- ETF VS BENCHMARK -->
+            <!-- SPREAD DEL FONDO VS CURVA -->
 
             <div class="panel">
 
                 <div class="panel-title">
-                    Contribución por variación de precio — ETFPESOV vs Benchmark
+                    Spread ETFPESOV vs curva soberana — histórico
                 </div>
 
                 <div
-                    id="comparisonChart"
-                    class="small-chart"
+                    id="spreadHistoryChart"
+                    class="main-chart"
+                    role="img"
+                    aria-label="Spread histórico del ETFPESOV contra la curva soberana, en puntos básicos"
                 ></div>
 
+                <div class="chart-note">
+
+                    YTM del ETFPESOV menos el YTM de la curva interpolado a la duración del fondo ·
+                    Positivo = el fondo rinde más que la curva a su misma duración ·
+                    La línea punteada marca la fecha seleccionada ·
+                    Data de la SBS desde el 14/09/26.
+
+                </div>
+
             </div>
 
+        </section>
+
+
+        <!-- ═══ COMPOSICIÓN ═══ -->
+
+        <section class="sec" id="sec-composicion">
+
+            <h2 class="sec-title">Composición</h2>
+
+            <div class="two-columns">
+
+                <!-- DIFERENCIA -->
+
+                <div class="panel">
+
+                    <div class="panel-title">
+                        Diferencia de pesos
+                    </div>
+
+                    <div
+                        id="differenceChart"
+                        class="small-chart"
+                        role="img"
+                        aria-label="Diferencia de pesos entre ETFPESOV y Benchmark por bono"
+                    ></div>
+
+                </div>
+
+                <!-- ETF VS BENCHMARK -->
+
+                <div class="panel">
+
+                    <div class="panel-title">
+                        Contribución por variación de precio — ETFPESOV vs Benchmark
+                    </div>
+
+                    <div
+                        id="comparisonChart"
+                        class="small-chart"
+                        role="img"
+                        aria-label="Contribución por variación de precio de cada bono, ETFPESOV contra Benchmark"
+                    ></div>
+
+                </div>
+
+            </div>
+
+        </section>
+
+
+        <!-- ═══ DETALLE ═══ -->
+
+        <section class="sec" id="sec-detalle">
+
+            <h2 class="sec-title">Detalle de bonos</h2>
+
+            <div class="panel">
+
+                <div class="panel-head">
+
+                    <div class="panel-title">
+                        Haz clic en un encabezado para ordenar
+                    </div>
+
+                    <input
+                        type="search"
+                        id="bondSearch"
+                        class="search-input"
+                        placeholder="Buscar bono…"
+                        aria-label="Buscar bono"
+                    >
+
+                </div>
+
+                <div class="table-container">
+
+                    <table aria-label="Detalle de bonos">
+
+                        <thead>
+
+                            <tr>
+
+                                <th data-sort="Bono">Bono</th>
+
+                                <th data-sort="Vencimiento">Vencimiento</th>
+
+                                <th data-sort="PesoBenchmark">Peso Benchmark</th>
+
+                                <th data-sort="PesoETF">Peso ETFPESOV</th>
+
+                                <th data-sort="Diferencia">Diferencia</th>
+
+                                <th data-sort="DurValmer">Dur. VALMER</th>
+
+                                <th data-sort="YtmValmer">YTM VALMER</th>
+
+                                <th data-sort="DurMef">Dur. MEF</th>
+
+                                <th data-sort="YtmMef">YTM MEF</th>
+
+                            </tr>
+
+                        </thead>
+
+                        <tbody id="bondTable"></tbody>
+
+                    </table>
+
+                </div>
+
+            </div>
+
+        </section>
+
+
+        <div class="footer">
+
+            <p>ETFPESOV · Composición y benchmark</p>
+
+            <p>Datos al <span id="footDate">—</span></p>
 
         </div>
-
-
-        <!-- TABLE -->
-
-        <div class="panel">
-
-            <div class="panel-title">
-                Detalle de bonos
-            </div>
-
-            <div class="table-container">
-
-                <table>
-
-                    <thead>
-
-                        <tr>
-
-                            <th>Bono</th>
-
-                            <th>Vencimiento</th>
-
-                            <th>Peso Benchmark</th>
-
-                            <th>Peso ETFPESOV</th>
-
-                            <th>Diferencia</th>
-
-                            <th>Dur. VALMER</th>
-
-                            <th>YTM VALMER</th>
-
-                            <th>Dur. MEF</th>
-
-                            <th>YTM MEF</th>
-
-                        </tr>
-
-                    </thead>
-
-                    <tbody id="bondTable"></tbody>
-
-                </table>
-
-            </div>
-
-        </div>
-
 
     </div>
 
@@ -732,50 +1105,126 @@ tbody tr:hover td {
 
 /* =========================================================
    CONFIGURACIÓN
+
+   Columnas del Excel. Solo las "required" son indispensables;
+   si falta alguna otra, el dashboard funciona y el gráfico que
+   depende de ella muestra "Sin datos".
+
+   El nombre se busca primero igual (sin tildes, mayúsculas ni
+   símbolos) y, si no aparece, por palabras clave: por ejemplo
+   "Duración VALMER (años)" se reconoce como "Duración VALMER".
 ========================================================= */
 
-const REQUIRED_COLUMNS = [
+const DATA_FILE = "./Componentes-ETFPESOV.xlsx";
 
-    "Fecha",
-    "Bono",
-    "Vencimiento",
-    "Duración VALMER",
-    "YTM VALMER",
-    "Duración MEF",
-    "YTM MEF",
-    "Peso Benchmark",
-    "Peso ETFPESOV",
-    "Diferencia de Pesos",
-    "Precios",
-    "Precio * Peso Benchmark",
-    "Precio * Peso ETFPESOV",
-    "Vencimiento ETFPESOV",
-    "Duración ETFPESOV",
-    "YTM ETFPESOV",
-    "Vencimiento Benchmark",
-    "Duración Benchmark",
-    "YTM Benchmark"
+const COLUMN_DEFS = [
+
+    { key: "Fecha",                  required: true, exact: ["date"] },
+    { key: "Bono",                   required: true, exact: ["bond", "instrumento"] },
+    { key: "Vencimiento",            required: true, exact: ["maturity", "fecha de vencimiento"] },
+    { key: "Peso Benchmark",         required: true, all: ["peso", "benchmark"], not: ["precio"] },
+    { key: "Peso ETFPESOV",          required: true, all: ["peso", "etfpesov"],  not: ["precio"] },
+
+    { key: "Duración VALMER",        all: ["duracion", "valmer"] },
+    { key: "YTM VALMER",             all: ["ytm", "valmer"] },
+    { key: "Duración MEF",           all: ["duracion", "mef"] },
+    { key: "YTM MEF",                all: ["ytm", "mef"] },
+    { key: "Diferencia de Pesos",    all: ["diferencia"] },
+    { key: "Precios",                exact: ["precio", "variacion de precio"] },
+    { key: "Precio * Peso Benchmark", all: ["precio", "peso", "benchmark"] },
+    { key: "Precio * Peso ETFPESOV",  all: ["precio", "peso", "etfpesov"] },
+    { key: "Vencimiento ETFPESOV",   all: ["vencimiento", "etfpesov"] },
+    { key: "Duración ETFPESOV",      all: ["duracion", "etfpesov"] },
+    { key: "YTM ETFPESOV",           all: ["ytm", "etfpesov"] },
+    { key: "Vencimiento Benchmark",  all: ["vencimiento", "benchmark"] },
+    { key: "Duración Benchmark",     all: ["duracion", "benchmark"] },
+    { key: "YTM Benchmark",          all: ["ytm", "benchmark"] }
 
 ];
 
 
 /* =========================================================
-   PALETA — misma familia de colores del dashboard de gestión
+   TEMA — los colores de los gráficos salen de las variables
+   CSS, así siguen el modo claro / oscuro del dispositivo.
 ========================================================= */
 
-const COLORS = {
+const cssv = name =>
+    getComputedStyle(document.documentElement).getPropertyValue(name).trim();
 
-    primary:     "#1F4E79",
-    primarySoft: "#7FA6C9",
-    bench:       "#6b6b67",
-    benchSoft:   "#C0BFB8",
-    green:       "#0F6E56",
-    red:         "#A32D2D",
-    amber:       "#BA7517",
-    grid:        "#e8e7e3",
-    axis:        "#6b6b67"
 
-};
+function theme() {
+
+    return {
+
+        etf:      cssv("--c-etf"),
+        bench:    cssv("--c-bench"),
+        valmer:   cssv("--c-valmer"),
+        mef:      cssv("--c-mef"),
+        green:    cssv("--green"),
+        red:      cssv("--red"),
+        tick:     cssv("--c-tick"),
+        grid:     cssv("--c-grid"),
+        zero:     cssv("--c-zero"),
+        surface:  cssv("--surface"),
+        text:     cssv("--text"),
+        border:   cssv("--border-md")
+
+    };
+
+}
+
+
+const FONT = "Inter, system-ui, sans-serif";
+
+
+function baseLayout(T) {
+
+    return {
+
+        margin: { l: 55, r: 25, t: 10, b: 55 },
+
+        paper_bgcolor: "rgba(0,0,0,0)",
+
+        plot_bgcolor: "rgba(0,0,0,0)",
+
+        hoverlabel: {
+
+            bgcolor: T.surface,
+
+            bordercolor: T.border,
+
+            font: { family: FONT, size: 12, color: T.text }
+
+        },
+
+        font: { family: FONT, size: 12, color: T.tick }
+
+    };
+
+}
+
+
+/* Ejes con el estilo común */
+
+function axis(T, extra) {
+
+    return {
+
+        gridcolor: T.grid,
+
+        linecolor: T.grid,
+
+        zerolinecolor: T.zero,
+
+        zeroline: false,
+
+        tickfont: { size: 12 },
+
+        ...extra
+
+    };
+
+}
 
 
 /* =========================================================
@@ -786,93 +1235,38 @@ let dataset = [];
 
 
 /* =========================================================
-   NORMALIZAR COLUMNAS
+   NORMALIZAR TEXTO
 ========================================================= */
 
 function normalizeText(value) {
 
     return String(value ?? "")
         .normalize("NFD")
-        .replace(/[\u0300-\u036f]/g, "")
-        .replace(/\s+/g, " ")
-        .trim()
-        .toLowerCase();
+        .replace(/[̀-ͯ]/g, "")
+        .toLowerCase()
+        .replace(/[^a-z0-9]+/g, "");
 
 }
 
 
-const aliases = {
-
-    "fecha":
-        "Fecha",
-
-    "bono":
-        "Bono",
-
-    "vencimiento":
-        "Vencimiento",
-
-    "duracion valmer":
-        "Duración VALMER",
-
-    "ytm valmer":
-        "YTM VALMER",
-
-    "duracion mef":
-        "Duración MEF",
-
-    "ytm mef":
-        "YTM MEF",
-
-    "peso benchmark":
-        "Peso Benchmark",
-
-    "peso etfpesov":
-        "Peso ETFPESOV",
-
-    "diferencia de pesos":
-        "Diferencia de Pesos",
-
-    "precios":
-        "Precios",
-
-    "precio * peso benchmark":
-        "Precio * Peso Benchmark",
-
-    "precio * peso etfpesov":
-        "Precio * Peso ETFPESOV",
-
-    "vencimiento etfpesov":
-        "Vencimiento ETFPESOV",
-
-    "duracion etfpesov":
-        "Duración ETFPESOV",
-
-    "ytm etfpesov":
-        "YTM ETFPESOV",
-
-    "vencimiento benchmark":
-        "Vencimiento Benchmark",
-
-    "duracion benchmark":
-        "Duración Benchmark",
-
-    "ytm benchmark":
-        "YTM Benchmark"
-
-};
-
-
 /* =========================================================
    FECHAS
+
+   Siempre se trabaja con la fecha "de calendario" (año, mes,
+   día) en hora local, sin pasar por UTC: así la fecha del
+   Excel es la misma en cualquier zona horaria.
 ========================================================= */
+
+function pad2(n) {
+
+    return String(n).padStart(2, "0");
+
+}
+
 
 function parseDate(value) {
 
-    if (
-        value instanceof Date &&
-        !isNaN(value)
-    ) {
+    if (value instanceof Date && !isNaN(value)) {
 
         return new Date(
             value.getFullYear(),
@@ -883,43 +1277,50 @@ function parseDate(value) {
     }
 
 
-    /* Excel serial */
+    /* Serial de Excel */
 
-    if (
-        typeof value === "number"
-    ) {
+    if (typeof value === "number" && Number.isFinite(value)) {
 
-        const parsed =
-            XLSX.SSF.parse_date_code(
-                value
-            );
+        const parsed = XLSX.SSF.parse_date_code(value);
 
         if (parsed) {
 
-            return new Date(
-                parsed.y,
-                parsed.m - 1,
-                parsed.d
-            );
+            return new Date(parsed.y, parsed.m - 1, parsed.d);
 
         }
+
+        return null;
 
     }
 
 
-    const text =
-        String(
-            value ?? ""
-        ).trim();
+    const text = String(value ?? "").trim();
+
+    if (!text) {
+
+        return null;
+
+    }
+
+
+    /* yyyy-mm-dd  /  yyyy/mm/dd  (se lee como fecha local, no UTC) */
+
+    let match = text.match(/^(\d{4})[\/\-](\d{1,2})[\/\-](\d{1,2})/);
+
+    if (match) {
+
+        return new Date(
+            Number(match[1]),
+            Number(match[2]) - 1,
+            Number(match[3])
+        );
+
+    }
 
 
     /* dd/mm/yyyy */
 
-    const match =
-        text.match(
-            /^(\d{1,2})[\/\-](\d{1,2})[\/\-](\d{4})$/
-        );
-
+    match = text.match(/^(\d{1,2})[\/\-](\d{1,2})[\/\-](\d{4})/);
 
     if (match) {
 
@@ -932,21 +1333,6 @@ function parseDate(value) {
     }
 
 
-    const date =
-        new Date(text);
-
-
-    if (!isNaN(date)) {
-
-        return new Date(
-            date.getFullYear(),
-            date.getMonth(),
-            date.getDate()
-        );
-
-    }
-
-
     return null;
 
 }
@@ -954,9 +1340,9 @@ function parseDate(value) {
 
 function dateKey(date) {
 
-    return date
-        .toISOString()
-        .slice(0,10);
+    return date.getFullYear() + "-" +
+           pad2(date.getMonth() + 1) + "-" +
+           pad2(date.getDate());
 
 }
 
@@ -967,11 +1353,7 @@ function dateLabel(key) {
         return "—";
     }
 
-    const [
-        year,
-        month,
-        day
-    ] = key.split("-");
+    const [year, month, day] = key.split("-");
 
     return `${day}/${month}/${year}`;
 
@@ -980,55 +1362,69 @@ function dateLabel(key) {
 
 /* =========================================================
    NÚMEROS
+
+   Acepta números de Excel, porcentajes ("12.5%") y texto con
+   coma decimal ("1,25"), con punto decimal ("1.25") o con miles
+   ("1,234.5", "1.234,5").
+   Devuelve null cuando no hay un número válido.
 ========================================================= */
 
 function parseNumber(value) {
 
-    if (
-        value === null ||
-        value === undefined ||
-        value === ""
-    ) {
+    if (value === null || value === undefined || value === "") {
 
         return null;
 
     }
 
 
-    if (
-        typeof value === "number"
-    ) {
+    if (typeof value === "number") {
 
-        return value;
+        return Number.isFinite(value) ? value : null;
 
     }
 
 
-    let text =
-        String(value)
-            .trim()
-            .replace(/\s/g, "");
+    let text = String(value).trim().replace(/\s/g, "");
 
-
-    const percentage =
-        text.endsWith("%");
-
+    const percentage = text.endsWith("%");
 
     if (percentage) {
 
-        text =
-            text.slice(0,-1);
+        text = text.slice(0, -1);
+
+    }
+
+    if (!text) {
+
+        return null;
 
     }
 
 
-    text =
-        text.replace(/,/g,"");
+    if (text.includes(",") && text.includes(".")) {
+
+        /* El último separador es el decimal */
+
+        text = text.lastIndexOf(",") > text.lastIndexOf(".")
+            ? text.replace(/\./g, "").replace(",", ".")
+            : text.replace(/,/g, "");
+
+    }
+    else if (text.includes(",")) {
+
+        const parts = text.split(",");
+
+        /* Una sola coma = decimal ("0,0617", "6,543"); varias = miles ("1,234,567") */
+
+        text = parts.length === 2
+            ? parts[0] + "." + parts[1]
+            : parts.join("");
+
+    }
 
 
-    const number =
-        parseFloat(text);
-
+    const number = parseFloat(text);
 
     if (isNaN(number)) {
 
@@ -1036,10 +1432,7 @@ function parseNumber(value) {
 
     }
 
-
-    return percentage
-        ? number / 100
-        : number;
+    return percentage ? number / 100 : number;
 
 }
 
@@ -1048,48 +1441,40 @@ function parseNumber(value) {
    FORMATOS
 ========================================================= */
 
+const isNum = v => v !== null && v !== undefined && Number.isFinite(v);
+
+const signed = (v, dec) => (v > 0 ? "+" : "") + v.toFixed(dec);
+
+
 function formatPercentage(value) {
 
-    if (
-        value === null ||
-        value === undefined
-    ) {
+    if (!isNum(value)) {
 
         return "—";
 
     }
 
-    return (
-        value * 100
-    ).toFixed(2) + "%";
+    return (value * 100).toFixed(2) + "%";
 
 }
 
 
 function formatYTM(value) {
 
-    if (
-        value === null ||
-        value === undefined
-    ) {
+    if (!isNum(value)) {
 
         return "—";
 
     }
 
-    return (
-        value
-    ).toFixed(3) + "%";
+    return value.toFixed(3) + "%";
 
 }
 
 
 function formatDuration(value) {
 
-    if (
-        value === null ||
-        value === undefined
-    ) {
+    if (!isNum(value)) {
 
         return "—";
 
@@ -1098,6 +1483,7 @@ function formatDuration(value) {
     return value.toFixed(3);
 
 }
+
 
 /* =========================================================
    YTM DE LA CURVA INTERPOLADO A UNA DURACIÓN DADA
@@ -1148,7 +1534,46 @@ function interpolateCurveYtm(rows, targetDuration, durKey, ytmKey) {
 
     return null;
 
-}   
+}
+
+
+/*
+ * Spread del fondo contra la curva (VALMER y MEF) en una fecha:
+ * YTM del ETFPESOV menos el YTM de la curva a la duración del fondo, en pb.
+ */
+
+function curveSpreads(rows) {
+
+    const fondo = rows.find(
+        r => r.DuracionETF !== null && r.YtmETF !== null
+    );
+
+    if (!fondo) {
+
+        return { fondo: null, valmer: null, mef: null };
+
+    }
+
+    const curvaValmer = interpolateCurveYtm(
+        rows, fondo.DuracionETF, "DurValmer", "YtmValmer"
+    );
+
+    const curvaMef = interpolateCurveYtm(
+        rows, fondo.DuracionETF, "DurMef", "YtmMef"
+    );
+
+    return {
+
+        fondo,
+
+        valmer: curvaValmer !== null ? (fondo.YtmETF - curvaValmer) * 100 : null,
+
+        mef: curvaMef !== null ? (fondo.YtmETF - curvaMef) * 100 : null
+
+    };
+
+}
+
 
 /* =========================================================
    ESCAPE HTML
@@ -1171,12 +1596,502 @@ function escapeHTML(value) {
 
                 };
 
-                return entities[
-                    character
-                ];
+                return entities[character];
 
             }
         );
+
+}
+
+
+/* =========================================================
+   ESTADO / ERRORES EN PANTALLA
+========================================================= */
+
+function setStatus(text, state) {
+
+    const el = document.getElementById("status");
+
+    el.textContent = text;
+    el.className = "status" + (state ? " " + state : "");
+
+}
+
+
+function setWarnings(list) {
+
+    document.getElementById("statusWarn").textContent =
+        list.length ? list.map(w => "⚠ " + w).join("\n") : "";
+
+}
+
+
+/*
+ * Error de carga. Si todavía no hay datos, la pantalla de espera pasa a
+ * mostrar el error con un botón para cargar el archivo a mano; si ya había
+ * datos, se conservan y el error se indica en la línea de estado.
+ */
+
+function showLoadError(message) {
+
+    setStatus("Error: " + String(message).split("\n")[0], "err");
+
+    if (dataset.length) {
+
+        return;
+
+    }
+
+    const empty = document.getElementById("emptyScreen");
+
+    empty.className = "empty is-error";
+    empty.style.display = "block";
+
+    empty.innerHTML =
+        "<strong>No se pudo cargar el dashboard</strong>" +
+        `<span class="empty-msg">${escapeHTML(message)}</span>` +
+        `<button type="button" class="load-btn" id="loadBtn">Cargar archivo .xlsx / .csv</button>` +
+        `<span class="empty-hint">También puedes arrastrar el archivo a esta página.</span>`;
+
+    document.getElementById("loadBtn").addEventListener(
+        "click",
+        () => document.getElementById("fileInput").click()
+    );
+
+}
+
+
+/* =========================================================
+   LECTURA DEL ARCHIVO
+========================================================= */
+
+/*
+ * Busca la fila de encabezados (puede haber un título o filas vacías
+ * antes) y asigna cada columna esperada a su posición.
+ */
+
+function mapColumns(headerRow) {
+
+    const headers = headerRow.map(normalizeText);
+    const claimed = new Set();
+    const map = {};
+
+    /* 1) Nombre igual */
+
+    COLUMN_DEFS.forEach(def => {
+
+        const names = [normalizeText(def.key), ...(def.exact || []).map(normalizeText)];
+
+        for (const name of names) {
+
+            const index = headers.findIndex(
+                (h, i) => h === name && !claimed.has(i)
+            );
+
+            if (index >= 0) {
+
+                map[def.key] = index;
+                claimed.add(index);
+                break;
+
+            }
+
+        }
+
+    });
+
+    /* 2) Palabras clave, para las que no se encontraron */
+
+    COLUMN_DEFS.forEach(def => {
+
+        if (map[def.key] !== undefined || !def.all) {
+
+            return;
+
+        }
+
+        const index = headers.findIndex(
+            (h, i) =>
+                h &&
+                !claimed.has(i) &&
+                def.all.every(token => h.includes(token)) &&
+                !(def.not || []).some(token => h.includes(token))
+        );
+
+        if (index >= 0) {
+
+            map[def.key] = index;
+            claimed.add(index);
+
+        }
+
+    });
+
+    return map;
+
+}
+
+
+/* Hojas de un libro de Excel como listas de filas */
+
+function workbookToSheets(workbook) {
+
+    return workbook.SheetNames.map(name => ({
+        name,
+        rows: XLSX.utils.sheet_to_json(
+            workbook.Sheets[name],
+            { header: 1, defval: "" }
+        )
+    }));
+
+}
+
+
+/*
+ * CSV con comillas, saltos de línea \r\n y separador ',' ';' o tab
+ * (se detecta solo). Se lee aquí y no con SheetJS para que una coma
+ * decimal ("0,0123") no se confunda con separador de miles.
+ */
+
+function parseCSV(text) {
+
+    text = text.replace(/^﻿/, "");
+
+    const firstLine = text.split(/\r?\n/, 1)[0] || "";
+
+    const delimiter =
+        [";", "\t", ","]
+            .map(c => [c, firstLine.split(c).length])
+            .sort((a, b) => b[1] - a[1])[0][0];
+
+    const rows = [];
+    let row = [], field = "", inQuotes = false;
+
+    for (let i = 0; i < text.length; i++) {
+
+        const c = text[i];
+
+        if (inQuotes) {
+
+            if (c === '"') {
+
+                if (text[i + 1] === '"') { field += '"'; i++; }
+                else inQuotes = false;
+
+            }
+            else field += c;
+
+        }
+        else if (c === '"') inQuotes = true;
+        else if (c === delimiter) { row.push(field); field = ""; }
+        else if (c === "\n" || c === "\r") {
+
+            if (c === "\r" && text[i + 1] === "\n") i++;
+
+            row.push(field); field = ""; rows.push(row); row = [];
+
+        }
+        else field += c;
+
+    }
+
+    if (field !== "" || row.length) { row.push(field); rows.push(row); }
+
+    return rows.filter(r => r.some(x => String(x).trim() !== ""));
+
+}
+
+
+function findTable(sheets) {
+
+    let best = null;
+
+    for (const sheet of sheets) {
+
+        const sheetName = sheet.name;
+        const rows = sheet.rows;
+
+        for (let r = 0; r < Math.min(rows.length, 15); r++) {
+
+            const map = mapColumns(rows[r] || []);
+            const found = Object.keys(map).length;
+
+            if (!best || found > best.found) {
+
+                best = { sheetName, rows, headerRow: r, map, found };
+
+            }
+
+        }
+
+        /* Si esta hoja ya tiene todo lo indispensable, no hace falta mirar más */
+
+        if (
+            best &&
+            best.sheetName === sheetName &&
+            COLUMN_DEFS.filter(d => d.required).every(d => best.map[d.key] !== undefined)
+        ) {
+
+            break;
+
+        }
+
+    }
+
+    return best;
+
+}
+
+
+function ingestSheets(sheets, fileName) {
+
+    if (!sheets.length) {
+
+        throw new Error("El archivo no tiene hojas.");
+
+    }
+
+    const table = findTable(sheets);
+
+    const missingRequired =
+        COLUMN_DEFS
+            .filter(d => d.required && (!table || table.map[d.key] === undefined))
+            .map(d => d.key);
+
+    if (!table || missingRequired.length) {
+
+        throw new Error(
+            "Faltan columnas indispensables: " + missingRequired.join(", ") + "." +
+            "\n\nRevisa que la primera fila de la hoja tenga los nombres de las columnas."
+        );
+
+    }
+
+    const { rows, headerRow, map } = table;
+
+    const get = (row, key) =>
+        map[key] === undefined ? null : row[map[key]];
+
+    const num = (row, key) =>
+        map[key] === undefined ? null : parseNumber(row[map[key]]);
+
+    const day = (row, key) => {
+
+        if (map[key] === undefined) {
+
+            return null;
+
+        }
+
+        const d = parseDate(row[map[key]]);
+
+        return d ? dateKey(d) : null;
+
+    };
+
+
+    const warnings = [];
+    let duplicates = 0;
+    const byKey = new Map();
+
+    rows.slice(headerRow + 1).forEach(row => {
+
+        const record = {
+
+            Fecha:                 day(row, "Fecha"),
+            Bono:                  String(get(row, "Bono") ?? "").trim(),
+            Vencimiento:           day(row, "Vencimiento"),
+            DurValmer:             num(row, "Duración VALMER"),
+            YtmValmer:             num(row, "YTM VALMER"),
+            DurMef:                num(row, "Duración MEF"),
+            YtmMef:                num(row, "YTM MEF"),
+            PesoBenchmark:         num(row, "Peso Benchmark"),
+            PesoETF:               num(row, "Peso ETFPESOV"),
+            Diferencia:            num(row, "Diferencia de Pesos"),
+            Precio:                num(row, "Precios"),
+            PrecioPesoBenchmark:   num(row, "Precio * Peso Benchmark"),
+            PrecioPesoETF:         num(row, "Precio * Peso ETFPESOV"),
+            VencimientoETF:        day(row, "Vencimiento ETFPESOV"),
+            DuracionETF:           num(row, "Duración ETFPESOV"),
+            YtmETF:                num(row, "YTM ETFPESOV"),
+            VencimientoBenchmark:  day(row, "Vencimiento Benchmark"),
+            DuracionBenchmark:     num(row, "Duración Benchmark"),
+            YtmBenchmark:          num(row, "YTM Benchmark")
+
+        };
+
+        /* Filas sin fecha, bono o vencimiento (p. ej. días antiguos con poca
+         * información) simplemente no se incluyen. */
+
+        if (!record.Fecha || !record.Bono || !record.Vencimiento) {
+
+            return;
+
+        }
+
+        /* Misma fecha y mismo bono repetido: se conserva la última fila */
+
+        const key = record.Fecha + "|" + record.Bono;
+
+        if (byKey.has(key)) {
+
+            duplicates++;
+
+        }
+
+        byKey.set(key, record);
+
+    });
+
+    const records = [...byKey.values()];
+
+    if (!records.length) {
+
+        throw new Error(
+            "No se encontraron filas con Fecha, Bono y Vencimiento válidos."
+        );
+
+    }
+
+
+    /* ---------- Diferencia de pesos ---------- */
+
+    let mismatches = 0;
+
+    records.forEach(r => {
+
+        const expected =
+            r.PesoETF !== null && r.PesoBenchmark !== null
+                ? r.PesoETF - r.PesoBenchmark
+                : null;
+
+        if (r.Diferencia === null) {
+
+            /* Columna ausente o celda vacía: se calcula */
+
+            r.Diferencia = expected;
+
+        }
+        else if (expected !== null && Math.abs(r.Diferencia - expected) > 0.0001) {
+
+            mismatches++;
+
+        }
+
+    });
+
+
+    /* ---------- Unidades de la YTM ----------
+     * Se espera en % (6.5). Si todas vienen como fracción (0.065), se pasan a %. */
+
+    const ytmKeys = ["YtmValmer", "YtmMef", "YtmETF", "YtmBenchmark"];
+
+    const ytmValues = records.flatMap(
+        r => ytmKeys.map(k => r[k]).filter(v => v !== null)
+    );
+
+    if (ytmValues.length && Math.max(...ytmValues.map(Math.abs)) < 1) {
+
+        records.forEach(r => ytmKeys.forEach(k => {
+
+            if (r[k] !== null) {
+
+                r[k] = r[k] * 100;
+
+            }
+
+        }));
+
+        warnings.push(
+            "Las YTM venían como fracción (p. ej. 0.065): se multiplicaron por 100 para mostrarlas en %."
+        );
+
+    }
+
+
+    /* ---------- Avisos de calidad ---------- */
+
+    const missingOptional =
+        COLUMN_DEFS
+            .filter(d => !d.required && map[d.key] === undefined)
+            .map(d => d.key);
+
+    if (missingOptional.length) {
+
+        warnings.push(
+            "Columnas no encontradas (los gráficos que las usan aparecerán sin datos): " +
+            missingOptional.join(", ") + "."
+        );
+
+    }
+
+    if (duplicates) {
+
+        warnings.push(
+            `${duplicates} fila(s) repetidas (misma fecha y mismo bono): se usó la última de cada una.`
+        );
+
+    }
+
+    if (mismatches) {
+
+        warnings.push(
+            `En ${mismatches} fila(s), "Diferencia de Pesos" no coincide con Peso ETFPESOV − Peso Benchmark (se muestra la del archivo).`
+        );
+
+    }
+
+
+    return { records, warnings };
+
+}
+
+
+function loadDataset(sheets, fileName) {
+
+    const { records, warnings } = ingestSheets(sheets, fileName);
+
+    dataset = records;
+
+    /* Fechas disponibles (la más reciente primero) */
+
+    const dates =
+        [...new Set(dataset.map(row => row.Fecha))]
+            .sort()
+            .reverse();
+
+    const selector = document.getElementById("dateSelector");
+    const previous = selector.value;
+
+    selector.innerHTML =
+        dates
+            .map(date => `<option value="${date}">${dateLabel(date)}</option>`)
+            .join("");
+
+    /* Se mantiene la fecha elegida si existe en el archivo nuevo */
+
+    if (dates.includes(previous)) {
+
+        selector.value = previous;
+
+    }
+
+    /* Mostrar dashboard */
+
+    document.getElementById("emptyScreen").style.display = "none";
+    document.getElementById("dashboard").style.display = "block";
+
+    setStatus(
+        `${fileName} · ` +
+        `${dataset.length.toLocaleString()} registros · ` +
+        `${dates.length} fechas disponibles`
+    );
+
+    setWarnings(warnings);
+
+    document.getElementById("footDate").textContent = dateLabel(dates[0]);
+
+    renderDashboard();
 
 }
 
@@ -1189,444 +2104,247 @@ async function loadExcel() {
 
     try {
 
-
-        const response =
-            await fetch(
-                "./Componentes-ETFPESOV.xlsx?v=" +
-                Date.now()
-            );
-
-
-        if (!response.ok) {
+        if (typeof XLSX === "undefined") {
 
             throw new Error(
-                `No se pudo encontrar Componentes-ETFPESOV.xlsx. HTTP ${response.status}`
+                "No se pudo cargar el lector de Excel. Verifica tu conexión a internet y vuelve a intentarlo."
             );
 
         }
 
+        if (typeof Plotly === "undefined") {
 
-        const arrayBuffer =
-            await response.arrayBuffer();
+            throw new Error(
+                "No se pudo cargar la librería de gráficos. Verifica tu conexión a internet y vuelve a intentarlo."
+            );
 
+        }
+
+        const response =
+            await fetch(
+                DATA_FILE + "?v=" + Date.now(),
+                { cache: "no-store" }
+            );
+
+        if (!response.ok) {
+
+            throw new Error(
+                `No se pudo encontrar ${DATA_FILE.replace("./", "")}. HTTP ${response.status}`
+            );
+
+        }
+
+        const arrayBuffer = await response.arrayBuffer();
 
         const workbook =
             XLSX.read(
-                new Uint8Array(
-                    arrayBuffer
-                ),
+                new Uint8Array(arrayBuffer),
                 {
                     type: "array",
                     cellDates: true
                 }
             );
 
-
-        /*
-         * Primera hoja
-         */
-
-        const sheet =
-            workbook.Sheets[
-                workbook.SheetNames[0]
-            ];
-
-
-        const rawData =
-            XLSX.utils.sheet_to_json(
-                sheet,
-                {
-                    defval: ""
-                }
-            );
-
-
-        if (!rawData.length) {
-
-            throw new Error(
-                "La primera hoja está vacía."
-            );
-
-        }
-
-
-        /*
-         * Detectar columnas
-         */
-
-        const columnMap = {};
-
-
-        Object
-            .keys(
-                rawData[0]
-            )
-            .forEach(
-                originalColumn => {
-
-                    const normalized =
-                        normalizeText(
-                            originalColumn
-                        );
-
-
-                    const standard =
-                        aliases[
-                            normalized
-                        ];
-
-
-                    if (standard) {
-
-                        columnMap[
-                            standard
-                        ] =
-                            originalColumn;
-
-                    }
-
-                }
-            );
-
-
-        const missing =
-            REQUIRED_COLUMNS.filter(
-                column =>
-                    !columnMap[
-                        column
-                    ]
-            );
-
-
-        if (missing.length) {
-
-            throw new Error(
-                "Faltan estas columnas:\n\n" +
-                missing.join("\n")
-            );
-
-        }
-
-
-        /*
-         * Convertir data
-         */
-
-        dataset =
-            rawData
-                .map(
-                    row => {
-
-                        const fecha =
-                            parseDate(
-                                row[
-                                    columnMap[
-                                        "Fecha"
-                                    ]
-                                ]
-                            );
-
-
-                        const vencimiento =
-                            parseDate(
-                                row[
-                                    columnMap[
-                                        "Vencimiento"
-                                    ]
-                                ]
-                            );
-
-
-                        const vencimientoETF =
-                            parseDate(
-                                row[
-                                    columnMap[
-                                        "Vencimiento ETFPESOV"
-                                    ]
-                                ]
-                            );
-
-
-                        const vencimientoBenchmark =
-                            parseDate(
-                                row[
-                                    columnMap[
-                                        "Vencimiento Benchmark"
-                                    ]
-                                ]
-                            );
-
-
-                        return {
-
-                            Fecha:
-                                fecha
-                                    ? dateKey(
-                                        fecha
-                                    )
-                                    : null,
-
-                            Bono:
-                                String(
-                                    row[
-                                        columnMap[
-                                            "Bono"
-                                        ]
-                                    ] ?? ""
-                                ).trim(),
-
-                            Vencimiento:
-                                vencimiento
-                                    ? dateKey(
-                                        vencimiento
-                                    )
-                                    : null,
-
-                            DurValmer:
-                                parseNumber(
-                                    row[
-                                        columnMap[
-                                            "Duración VALMER"
-                                        ]
-                                    ]
-                                ),
-
-                            YtmValmer:
-                                parseNumber(
-                                    row[
-                                        columnMap[
-                                            "YTM VALMER"
-                                        ]
-                                    ]
-                                ),
-
-                            DurMef:
-                                parseNumber(
-                                    row[
-                                        columnMap[
-                                            "Duración MEF"
-                                        ]
-                                    ]
-                                ),
-
-                            YtmMef:
-                                parseNumber(
-                                    row[
-                                        columnMap[
-                                            "YTM MEF"
-                                        ]
-                                    ]
-                                ),
-
-                            PesoBenchmark:
-                                parseNumber(
-                                    row[
-                                        columnMap[
-                                            "Peso Benchmark"
-                                        ]
-                                    ]
-                                ),
-
-                            PesoETF:
-                                parseNumber(
-                                    row[
-                                        columnMap[
-                                            "Peso ETFPESOV"
-                                        ]
-                                    ]
-                                ),
-
-                            Diferencia:
-                                parseNumber(
-                                    row[
-                                        columnMap[
-                                            "Diferencia de Pesos"
-                                        ]
-                                    ]
-                                ),
-
-                            Precio:
-                                parseNumber(
-                                    row[
-                                        columnMap[
-                                            "Precios"
-                                        ]
-                                    ]
-                                ),
-
-                            PrecioPesoBenchmark:
-                                parseNumber(
-                                    row[
-                                        columnMap[
-                                            "Precio * Peso Benchmark"
-                                        ]
-                                    ]
-                                ),
-
-                            PrecioPesoETF:
-                                parseNumber(
-                                    row[
-                                        columnMap[
-                                            "Precio * Peso ETFPESOV"
-                                        ]
-                                    ]
-                                ),
-
-                            VencimientoETF:
-                                vencimientoETF
-                                    ? dateKey(vencimientoETF)
-                                    : null,
-
-                            DuracionETF:
-                                parseNumber(
-                                    row[
-                                        columnMap[
-                                            "Duración ETFPESOV"
-                                        ]
-                                    ]
-                                ),
-
-                            YtmETF:
-                                parseNumber(
-                                    row[
-                                        columnMap[
-                                            "YTM ETFPESOV"
-                                        ]
-                                    ]
-                                ),
-
-                            VencimientoBenchmark:
-                                vencimientoBenchmark
-                                    ? dateKey(vencimientoBenchmark)
-                                    : null,
-
-                            DuracionBenchmark:
-                                parseNumber(
-                                    row[
-                                        columnMap[
-                                            "Duración Benchmark"
-                                        ]
-                                    ]
-                                ),
-
-                            YtmBenchmark:
-                                parseNumber(
-                                    row[
-                                        columnMap[
-                                            "YTM Benchmark"
-                                        ]
-                                    ]
-                                )
-
-                        };
-
-                    }
-                )
-                .filter(
-                    row =>
-                        row.Fecha &&
-                        row.Bono &&
-                        row.Vencimiento
-                );
-
-
-        /*
-         * Fechas disponibles
-         */
-
-        const dates =
-            [
-                ...new Set(
-                    dataset.map(
-                        row =>
-                            row.Fecha
-                    )
-                )
-            ]
-            .sort()
-            .reverse();
-
-
-        const selector =
-            document
-                .getElementById(
-                    "dateSelector"
-                );
-
-
-        selector.innerHTML =
-            dates
-                .map(
-                    date => `
-
-                        <option value="${date}">
-                            ${dateLabel(date)}
-                        </option>
-
-                    `
-                )
-                .join("");
-
-
-        /*
-         * Mostrar dashboard
-         */
-
-        document
-            .getElementById(
-                "emptyScreen"
-            )
-            .style.display =
-                "none";
-
-
-        document
-            .getElementById(
-                "dashboard"
-            )
-            .style.display =
-                "block";
-
-
-        /*
-         * Estado
-         */
-
-        document
-            .getElementById(
-                "status"
-            )
-            .textContent =
-
-                `Componentes-ETFPESOV.xlsx · ` +
-                `${dataset.length.toLocaleString()} registros · ` +
-                `${dates.length} fechas disponibles`;
-
-
-        /*
-         * Renderizar
-         */
-
-        renderDashboard();
-
+        loadDataset(workbookToSheets(workbook), DATA_FILE.replace("./", ""));
 
     }
     catch(error) {
 
-        console.error(
-            "Error cargando Excel:",
-            error
-        );
+        console.error("Error cargando Excel:", error);
 
-
-        alert(
-            "No se pudo cargar el archivo.\n\n" +
-            error.message
-        );
+        showLoadError(error.message);
 
     }
 
 }
+
+
+/* =========================================================
+   CARGA MANUAL (botón, pantalla de error o arrastrar)
+========================================================= */
+
+async function loadFromFile(file) {
+
+    if (!file) {
+
+        return;
+
+    }
+
+    setStatus("Procesando " + file.name + "...", "warn");
+
+    try {
+
+        let sheets;
+
+        if (/\.csv$/i.test(file.name)) {
+
+            sheets = [{ name: "csv", rows: parseCSV(await file.text()) }];
+
+        }
+        else {
+
+            if (typeof XLSX === "undefined") {
+
+                throw new Error(
+                    "No se pudo cargar el lector de Excel. Verifica tu conexión a internet y vuelve a intentarlo."
+                );
+
+            }
+
+            sheets = workbookToSheets(
+                XLSX.read(
+                    new Uint8Array(await file.arrayBuffer()),
+                    { type: "array", cellDates: true }
+                )
+            );
+
+        }
+
+        loadDataset(sheets, file.name);
+
+    }
+    catch(error) {
+
+        console.error("Error leyendo el archivo:", error);
+
+        showLoadError(error.message);
+
+    }
+
+}
+
+
+document
+    .getElementById("fileInput")
+    .addEventListener("change", event => {
+
+        loadFromFile(event.target.files[0]);
+        event.target.value = "";
+
+    });
+
+
+/* Arrastrar un archivo a cualquier parte de la página */
+
+(function () {
+
+    const overlay = document.getElementById("dragOverlay");
+    let depth = 0;
+
+    const hasFiles = e =>
+        e.dataTransfer &&
+        Array.from(e.dataTransfer.types || []).includes("Files");
+
+    window.addEventListener("dragenter", e => {
+
+        if (!hasFiles(e)) return;
+
+        depth++;
+        overlay.classList.add("on");
+
+    });
+
+    window.addEventListener("dragleave", e => {
+
+        if (!hasFiles(e)) return;
+
+        depth = Math.max(0, depth - 1);
+
+        if (!depth) overlay.classList.remove("on");
+
+    });
+
+    window.addEventListener("dragover", e => {
+
+        if (hasFiles(e)) e.preventDefault();
+
+    });
+
+    window.addEventListener("drop", e => {
+
+        if (!hasFiles(e)) return;
+
+        e.preventDefault();
+        depth = 0;
+        overlay.classList.remove("on");
+
+        loadFromFile(e.dataTransfer.files[0]);
+
+    });
+
+})();
+
+
+/* =========================================================
+   FECHA: selector, anterior / siguiente / último dato
+========================================================= */
+
+const dateSelector = document.getElementById("dateSelector");
+
+function updateDateButtons() {
+
+    const i = dateSelector.selectedIndex;
+    const last = dateSelector.options.length - 1;
+
+    /* Las fechas van de la más reciente a la más antigua */
+
+    document.getElementById("prevDate").disabled = i < 0 || i >= last;
+    document.getElementById("nextDate").disabled = i <= 0;
+    document.getElementById("lastDate").disabled = i <= 0;
+
+}
+
+function goToDate(index) {
+
+    if (index < 0 || index >= dateSelector.options.length) {
+
+        return;
+
+    }
+
+    dateSelector.selectedIndex = index;
+
+    renderDashboard();
+
+}
+
+document.getElementById("prevDate").addEventListener("click", () => goToDate(dateSelector.selectedIndex + 1));
+document.getElementById("nextDate").addEventListener("click", () => goToDate(dateSelector.selectedIndex - 1));
+document.getElementById("lastDate").addEventListener("click", () => goToDate(0));
+
+dateSelector.addEventListener("change", renderDashboard);
+
+
+/* Resalta en la barra la sección que se está viendo */
+
+(function () {
+
+    const links = Array.from(document.querySelectorAll(".toc a"));
+
+    if (!("IntersectionObserver" in window) || !links.length) {
+
+        return;
+
+    }
+
+    const observer = new IntersectionObserver(entries => {
+
+        entries.forEach(entry => {
+
+            if (!entry.isIntersecting) return;
+
+            links.forEach(a =>
+                a.classList.toggle("active", a.dataset.sec === entry.target.id)
+            );
+
+        });
+
+    }, { rootMargin: "-25% 0px -65% 0px" });
+
+    document.querySelectorAll(".sec").forEach(s => observer.observe(s));
+
+})();
 
 
 /*
@@ -1636,18 +2354,142 @@ async function loadExcel() {
 loadExcel();
 
 
+/* Si el dispositivo cambia entre modo claro y oscuro, se redibujan los gráficos */
+
+window
+    .matchMedia("(prefers-color-scheme: dark)")
+    .addEventListener("change", () => {
+
+        if (dataset.length) {
+
+            renderDashboard();
+
+        }
+
+    });
+
+
 /* =========================================================
-   CAMBIO DE FECHA
+   TARJETAS COMPARATIVAS ETFPESOV vs BENCHMARK
 ========================================================= */
 
-document
-    .getElementById(
-        "dateSelector"
-    )
-    .addEventListener(
-        "change",
-        renderDashboard
-    );
+const CMP = [
+
+    {
+        id: "peso", label: "Peso en bonos", hero: true,
+        tagA: "ETFPESOV", tagB: "Benchmark",
+        a: c => c.totalETF, b: c => c.totalBenchmark,
+        fmt: v => (v * 100).toFixed(2) + "%",
+        delta: (a, b) => signed((a - b) * 100, 2) + " pp",
+        cap: c => c.weightWarning || "Diferencia (ETF − Bench.)"
+    },
+
+    {
+        id: "cash", label: "Cash",
+        tagA: "ETFPESOV", tagB: "Benchmark",
+        a: c => c.cashETF, b: c => c.cashBenchmark,
+        fmt: v => (v * 100).toFixed(2) + "%",
+        delta: (a, b) => signed((a - b) * 100, 2) + " pp",
+        cap: () => "Diferencia (ETF − Bench.)"
+    },
+
+    {
+        id: "bonos", label: "N.º de bonos",
+        tagA: "ETFPESOV", tagB: "Benchmark",
+        a: c => c.bondsETF, b: c => c.bondsBenchmark,
+        fmt: v => String(v),
+        delta: (a, b) => signed(a - b, 0),
+        cap: c => `Con peso · total en la base: ${c.allBonds}`
+    },
+
+    {
+        id: "dur", label: "Duración",
+        tagA: "ETFPESOV", tagB: "Benchmark",
+        a: c => c.fondo ? c.fondo.DuracionETF : null,
+        b: c => c.bench ? c.bench.DuracionBenchmark : null,
+        fmt: v => v.toFixed(3) + " a",
+        delta: (a, b) => signed(a - b, 3) + " a",
+        cap: () => "Diferencia (ETF − Bench.)"
+    },
+
+    {
+        id: "ytm", label: "YTM",
+        tagA: "ETFPESOV", tagB: "Benchmark",
+        a: c => c.fondo ? c.fondo.YtmETF : null,
+        b: c => c.bench ? c.bench.YtmBenchmark : null,
+        fmt: v => v.toFixed(3) + "%",
+        delta: (a, b) => signed(a - b, 3) + " pp",
+        cap: () => "Diferencia (ETF − Bench.)"
+    },
+
+    {
+        id: "spread", label: "Spread vs curva soberana",
+        tagA: "vs VALMER", tagB: "vs MEF",
+        a: c => c.spreads.valmer, b: c => c.spreads.mef,
+        fmt: v => signed(v, 1) + " pb",
+        cap: () => "Positivo = rinde más que la curva a su duración"
+    }
+
+];
+
+
+function buildCmp() {
+
+    document.getElementById("cmp-grid").innerHTML = CMP.map(c => `
+
+        <div class="cmp${c.hero ? " cmp-hero" : ""}" id="cmp-${c.id}">
+
+            <div class="cmp-label">${c.label}</div>
+
+            <div class="cmp-band cmp-etf">
+                <span class="cmp-tag">${c.tagA}</span>
+                <span class="cmp-val" data-v="a">—</span>
+            </div>
+
+            <div class="cmp-band cmp-bench">
+                <span class="cmp-tag">${c.tagB}</span>
+                <span class="cmp-val" data-v="b">—</span>
+            </div>
+
+            <div class="cmp-foot" data-v="foot">
+                <span data-v="cap"></span>
+                <span class="cmp-delta" data-v="delta"></span>
+            </div>
+
+        </div>
+
+    `).join("");
+
+}
+
+buildCmp();
+
+
+function updateCmp(ctx) {
+
+    CMP.forEach(c => {
+
+        const card = document.getElementById("cmp-" + c.id);
+
+        const a = c.a(ctx);
+        const b = c.b(ctx);
+
+        card.querySelector('[data-v="a"]').textContent = isNum(a) ? c.fmt(a) : "—";
+        card.querySelector('[data-v="b"]').textContent = isNum(b) ? c.fmt(b) : "—";
+
+        card.querySelector('[data-v="cap"]').textContent = c.cap(ctx);
+
+        /* Si hay un aviso de pesos, el pie de "Peso en bonos" se muestra en ámbar */
+
+        card.querySelector('[data-v="foot"]')
+            .classList.toggle("warn", c.id === "peso" && !!ctx.weightWarning);
+
+        card.querySelector('[data-v="delta"]').textContent =
+            c.delta && isNum(a) && isNum(b) ? c.delta(a, b) : "";
+
+    });
+
+}
 
 
 /* =========================================================
@@ -1656,29 +2498,12 @@ document
 
 function renderDashboard() {
 
-    const selectedDate =
-        document
-            .getElementById(
-                "dateSelector"
-            )
-            .value;
+    const selectedDate = dateSelector.value;
 
-
-    let data =
+    const data =
         dataset
-            .filter(
-                row =>
-                    row.Fecha ===
-                    selectedDate
-            )
-            .sort(
-                (a,b) =>
-                    a.Vencimiento
-                        .localeCompare(
-                            b.Vencimiento
-                        )
-            );
-
+            .filter(row => row.Fecha === selectedDate)
+            .sort((a,b) => a.Vencimiento.localeCompare(b.Vencimiento));
 
     if (!data.length) {
 
@@ -1686,246 +2511,206 @@ function renderDashboard() {
 
     }
 
+    updateDateButtons();
+
 
     /* =====================================================
        NÚMERO DE BONOS
 
-       Numerador:
-       bonos con Peso ETFPESOV > 0 en la fecha elegida.
-
-       Denominador:
-       todos los bonos distintos que aparecen
-       alguna vez en la base.
+       Con peso (> 0) en la fecha elegida, para ETFPESOV y para el
+       Benchmark. El total de la base son todos los bonos distintos
+       que aparecen alguna vez en el archivo.
     ===================================================== */
 
-    const bondsWithETFWeight =
+    const bondsETF =
         new Set(
             data
-                .filter(
-                    row =>
-                        row.PesoETF !== null &&
-                        row.PesoETF > 0
-                )
-                .map(
-                    row =>
-                        row.Bono
-                )
-        );
+                .filter(row => row.PesoETF !== null && row.PesoETF > 0)
+                .map(row => row.Bono)
+        ).size;
 
+    const bondsBenchmark =
+        new Set(
+            data
+                .filter(row => row.PesoBenchmark !== null && row.PesoBenchmark > 0)
+                .map(row => row.Bono)
+        ).size;
 
     const allBonds =
-        new Set(
-            dataset.map(
-                row =>
-                    row.Bono
-            )
-        );
+        new Set(dataset.map(row => row.Bono)).size;
 
 
     /* =====================================================
-       PESOS
+       PESOS Y CASH
+
+       Cash = 1 - suma de pesos (ETF y Benchmark por separado).
     ===================================================== */
 
     const totalETF =
-        data.reduce(
-            (sum,row) =>
-                sum +
-                (
-                    row.PesoETF ??
-                    0
-                ),
-            0
-        );
-
+        data.reduce((sum,row) => sum + (row.PesoETF ?? 0), 0);
 
     const totalBenchmark =
-        data.reduce(
-            (sum,row) =>
-                sum +
-                (
-                    row.PesoBenchmark ??
-                    0
-                ),
-            0
-        );
+        data.reduce((sum,row) => sum + (row.PesoBenchmark ?? 0), 0);
+
+    const cashETF = 1 - totalETF;
+    const cashBenchmark = 1 - totalBenchmark;
+    const cashDifference = cashETF - cashBenchmark;
+
+    /* Aviso si los pesos no son coherentes (suman más de 100% o parecen estar en %) */
+
+    let weightWarning = "";
+
+    if (totalETF > 1.5 || totalBenchmark > 1.5) {
+
+        weightWarning = "Los pesos suman más de 150%: ¿están en % en vez de fracción?";
+
+    }
+    else if (totalETF > 1.0005 || totalBenchmark > 1.0005) {
+
+        weightWarning = "Los pesos suman más de 100%";
+
+    }
 
 
     /* =====================================================
-       CASH
-
-       Cash ETF:
-       1 - suma de pesos ETF
-
-       Cash Benchmark:
-       1 - suma de pesos Benchmark
-
-       Diferencia Cash:
-       ETF - Benchmark
+       TARJETAS
     ===================================================== */
 
-    const cashETF =
-        1 -
-        totalETF;
+    const spreads = curveSpreads(data);
 
+    updateCmp({
 
-    const cashBenchmark =
-        1 -
-        totalBenchmark;
+        totalETF,
+        totalBenchmark,
+        cashETF,
+        cashBenchmark,
+        bondsETF,
+        bondsBenchmark,
+        allBonds,
+        weightWarning,
+        spreads,
 
+        fondo: spreads.fondo,
 
-    const cashDifference =
-        cashETF -
-        cashBenchmark;
+        bench:
+            data.find(row => row.DuracionBenchmark !== null && row.YtmBenchmark !== null) ||
+            data.find(row => row.YtmBenchmark !== null || row.DuracionBenchmark !== null) ||
+            null
 
-
-    /* =====================================================
-       KPI CARDS
-    ===================================================== */
-
-    document
-        .getElementById(
-            "kpiBonds"
-        )
-        .textContent =
-            `${bondsWithETFWeight.size} / ${allBonds.size}`;
-
-
-    document
-        .getElementById(
-            "kpiETF"
-        )
-        .textContent =
-            formatPercentage(
-                totalETF
-            );
-
-
-    document
-        .getElementById(
-            "kpiBenchmark"
-        )
-        .textContent =
-            formatPercentage(
-                totalBenchmark
-            );
-
-
-    document
-        .getElementById(
-            "kpiCash"
-        )
-        .textContent =
-            formatPercentage(
-                cashETF
-            );
+    });
 
 
     /* =====================================================
        GRÁFICOS
     ===================================================== */
 
-    renderCurve(
-        data
-    );
+    const T = theme();
 
-    renderDurationCurve(
-        data
-    );
+    renderCurve(data, T);
 
-    renderSpreadHistory(
-    selectedDate
-    );
+    renderDurationCurve(data, T);
 
-    renderDifference(
-        data
-    );
+    renderSpreadHistory(selectedDate, T);
 
-    renderComparison(
-        data
-    );
+    renderDifference(data, T);
+
+    renderComparison(data, T);
 
 
     /* =====================================================
        TABLA
     ===================================================== */
 
-    renderTable(
-        data,
-        cashETF,
-        cashBenchmark,
-        cashDifference
-    );
+    tableContext = { data, cashETF, cashBenchmark, cashDifference };
+
+    renderTable();
 
 }
 
 
 /* =========================================================
-   CONFIGURACIÓN BASE PLOTLY
+   DIBUJAR UN GRÁFICO
+
+   Si no hay nada que dibujar (columna ausente o vacía) se muestra
+   un mensaje "Sin datos" en su lugar.
 ========================================================= */
 
-const baseLayout = {
+const plotConfig = { responsive: true, displaylogo: false };
 
-    margin: {
-        l: 55,
-        r: 25,
-        t: 10,
-        b: 55
-    },
 
-    paper_bgcolor:
-        "white",
+function plot(id, traces, layout, emptyMessage, height) {
 
-    plot_bgcolor:
-        "white",
+    const el = document.getElementById(id);
 
-    hoverlabel: {
+    if (height) {
 
-        bgcolor:
-            "white",
-
-        bordercolor:
-            "#e5e4e0",
-
-        font: {
-
-            family:
-                "Inter, system-ui, sans-serif",
-
-            size:
-                11,
-
-            color:
-                "#1a1a18"
-
-        }
-
-    },
-
-    font: {
-
-        family:
-            "Inter, system-ui, sans-serif",
-
-        size:
-            11,
-
-        color:
-            COLORS.axis
+        el.style.height = height + "px";
 
     }
 
-};
+    if (!traces.length) {
+
+        Plotly.purge(el);
+
+        el.innerHTML =
+            `<div class="chart-empty">${emptyMessage || "Sin datos para esta fecha"}</div>`;
+
+        el.dataset.empty = "1";
+
+        return;
+
+    }
+
+    if (el.dataset.empty) {
+
+        el.innerHTML = "";
+        delete el.dataset.empty;
+
+    }
+
+    Plotly.react(el, traces, layout, plotConfig);
+
+}
+
+
+/* Texto del hover: todo se arma como texto ya formateado (fechas dd/mm/aaaa, "—" si falta) */
+
+const hoverLines = lines => lines.join("<br>") + "<extra></extra>";
 
 
 /* =========================================================
-   CURVA SOBERANA
+   CURVA SOBERANA (por vencimiento)
 ========================================================= */
 
-function renderCurve(data) {
+function renderCurve(data, T) {
 
     const valmer = data.filter(row => row.YtmValmer !== null);
     const mef = data.filter(row => row.YtmMef !== null);
     const traces = [];
+
+    const detail = rows => rows.map(row => [
+        row.Bono,
+        dateLabel(row.Vencimiento),
+        formatYTM(row.YtmValmer),
+        formatYTM(row.YtmMef),
+        formatDuration(row.DurValmer),
+        formatDuration(row.DurMef),
+        formatPercentage(row.PesoETF),
+        formatPercentage(row.PesoBenchmark),
+        formatPercentage(row.Diferencia)
+    ]);
+
+    const hover = hoverLines([
+        "<b>%{customdata[0]}</b>",
+        "Vencimiento: %{customdata[1]}",
+        "YTM VALMER: %{customdata[2]}",
+        "YTM MEF: %{customdata[3]}",
+        "Duración VALMER: %{customdata[4]}",
+        "Duración MEF: %{customdata[5]}",
+        "Peso ETF: %{customdata[6]}",
+        "Peso Benchmark: %{customdata[7]}",
+        "Δ Peso: %{customdata[8]}"
+    ]);
 
     if (valmer.length) {
         traces.push({
@@ -1933,23 +2718,10 @@ function renderCurve(data) {
             y: valmer.map(row => row.YtmValmer),
             mode: "lines+markers",
             name: "YTM VALMER",
-            marker: { size: 7, color: COLORS.primarySoft },
-            line: { width: 2, color: COLORS.primarySoft },
-            customdata: valmer.map(row => [
-                row.Bono, row.Vencimiento, row.YtmValmer, row.YtmMef,
-                row.DurValmer, row.DurMef, row.PesoETF, row.PesoBenchmark, row.Diferencia
-            ]),
-            hovertemplate:
-                "<b>%{customdata[0]}</b>" +
-                "<br>Vencimiento: %{customdata[1]}" +
-                "<br>YTM VALMER: %{customdata[2]:.3f}%" +
-                "<br>YTM MEF: %{customdata[3]:.3f}%" +
-                "<br>Duración VALMER: %{customdata[4]:.4f}" +
-                "<br>Duración MEF: %{customdata[5]:.4f}" +
-                "<br>Peso ETF: %{customdata[6]:.2%}" +
-                "<br>Peso Benchmark: %{customdata[7]:.2%}" +
-                "<br>Δ Peso: %{customdata[8]:.2%}" +
-                "<extra></extra>"
+            marker: { size: 7, color: T.valmer },
+            line: { width: 2, color: T.valmer },
+            customdata: detail(valmer),
+            hovertemplate: hover
         });
     }
 
@@ -1959,23 +2731,10 @@ function renderCurve(data) {
             y: mef.map(row => row.YtmMef),
             mode: "lines+markers",
             name: "YTM MEF",
-            marker: { size: 7, color: COLORS.benchSoft },
-            line: { width: 2, dash: "dash", color: COLORS.benchSoft },
-            customdata: mef.map(row => [
-                row.Bono, row.Vencimiento, row.YtmValmer, row.YtmMef,
-                row.DurValmer, row.DurMef, row.PesoETF, row.PesoBenchmark, row.Diferencia
-            ]),
-            hovertemplate:
-                "<b>%{customdata[0]}</b>" +
-                "<br>Vencimiento: %{customdata[1]}" +
-                "<br>YTM VALMER: %{customdata[2]:.3f}%" +
-                "<br>YTM MEF: %{customdata[3]:.3f}%" +
-                "<br>Duración VALMER: %{customdata[4]:.4f}" +
-                "<br>Duración MEF: %{customdata[5]:.4f}" +
-                "<br>Peso ETF: %{customdata[6]:.2%}" +
-                "<br>Peso Benchmark: %{customdata[7]:.2%}" +
-                "<br>Δ Peso: %{customdata[8]:.2%}" +
-                "<extra></extra>"
+            marker: { size: 7, color: T.mef },
+            line: { width: 2, dash: "dash", color: T.mef },
+            customdata: detail(mef),
+            hovertemplate: hover
         });
     }
 
@@ -1989,16 +2748,16 @@ function renderCurve(data) {
             marker: {
                 size: 16,
                 symbol: "diamond",
-                color: COLORS.primary,
-                line: { width: 1.5, color: "white" }
+                color: T.etf,
+                line: { width: 1.5, color: T.surface }
             },
-            customdata: [[fondoRow.VencimientoETF, fondoRow.DuracionETF, fondoRow.YtmETF]],
-            hovertemplate:
-                "<b>ETFPESOV</b>" +
-                "<br>Vencimiento: %{customdata[0]}" +
-                "<br>Duración: %{customdata[1]:.3f}" +
-                "<br>YTM: %{customdata[2]:.3f}%" +
-                "<extra></extra>"
+            customdata: [[dateLabel(fondoRow.VencimientoETF), formatDuration(fondoRow.DuracionETF), formatYTM(fondoRow.YtmETF)]],
+            hovertemplate: hoverLines([
+                "<b>ETFPESOV</b>",
+                "Vencimiento: %{customdata[0]}",
+                "Duración: %{customdata[1]}",
+                "YTM: %{customdata[2]}"
+            ])
         });
     }
 
@@ -2012,412 +2771,185 @@ function renderCurve(data) {
             marker: {
                 size: 14,
                 symbol: "square",
-                color: COLORS.bench,
-                line: { width: 1.5, color: "white" }
+                color: T.bench,
+                line: { width: 1.5, color: T.surface }
             },
-            customdata: [[benchmarkRow.VencimientoBenchmark, benchmarkRow.DuracionBenchmark, benchmarkRow.YtmBenchmark]],
-            hovertemplate:
-                "<b>Benchmark</b>" +
-                "<br>Vencimiento: %{customdata[0]}" +
-                "<br>Duración: %{customdata[1]:.3f}" +
-                "<br>YTM: %{customdata[2]:.3f}%" +
-                "<extra></extra>"
+            customdata: [[dateLabel(benchmarkRow.VencimientoBenchmark), formatDuration(benchmarkRow.DuracionBenchmark), formatYTM(benchmarkRow.YtmBenchmark)]],
+            hovertemplate: hoverLines([
+                "<b>Benchmark</b>",
+                "Vencimiento: %{customdata[0]}",
+                "Duración: %{customdata[1]}",
+                "YTM: %{customdata[2]}"
+            ])
         });
     }
 
-    Plotly.react(
+    plot(
         "curveChart",
         traces,
         {
-            ...baseLayout,
-            xaxis: { title: "Vencimiento", type: "date", gridcolor: COLORS.grid, zeroline: false },
-            yaxis: { title: "YTM (%)", ticksuffix: "%", gridcolor: COLORS.grid, zeroline: false },
-            legend: { orientation: "h", y: 1.08, x: 0 }
+            ...baseLayout(T),
+            xaxis: axis(T, { title: "Vencimiento", type: "date" }),
+            yaxis: axis(T, { title: "YTM (%)", ticksuffix: "%" }),
+            legend: { orientation: "h", y: 1.08, x: 0 },
+            hovermode: "closest"
         },
-        { responsive: true, displaylogo: false }
+        "Sin datos de YTM para esta fecha"
     );
 }
 
 
 /* =========================================================
-   CURVA SOBERANA POR DURACIÓN — VALMER + ETFPESOV + BENCHMARK
+   CURVA SOBERANA POR DURACIÓN — VALMER + MEF + ETFPESOV + BENCHMARK
 ========================================================= */
 
-function renderDurationCurve(data) {
+function renderDurationCurve(data, T) {
 
     const valmer =
         data
-            .filter(
-                row =>
-                    row.DurValmer !== null &&
-                    row.YtmValmer !== null
-            )
-            .sort(
-                (a,b) =>
-                    a.DurValmer - b.DurValmer
-            );
-
+            .filter(row => row.DurValmer !== null && row.YtmValmer !== null)
+            .sort((a,b) => a.DurValmer - b.DurValmer);
 
     const mef =
         data
-            .filter(
-                row =>
-                    row.DurMef !== null &&
-                    row.YtmMef !== null
-            )
-            .sort(
-                (a,b) =>
-                    a.DurMef - b.DurMef
-            );
-
+            .filter(row => row.DurMef !== null && row.YtmMef !== null)
+            .sort((a,b) => a.DurMef - b.DurMef);
 
     const traces = [];
 
+    const detail = (rows, dur, ytm) => rows.map(row => [
+        row.Bono,
+        dateLabel(row.Vencimiento),
+        formatDuration(row[dur]),
+        formatYTM(row[ytm]),
+        formatPercentage(row.PesoETF),
+        formatPercentage(row.PesoBenchmark),
+        formatPercentage(row.Diferencia)
+    ]);
 
-    /*
-     * Curva de bonos según VALMER
-     */
+    const hover = name => hoverLines([
+        "<b>%{customdata[0]}</b>",
+        "Vencimiento: %{customdata[1]}",
+        `Duración ${name}: %{customdata[2]}`,
+        `YTM ${name}: %{customdata[3]}`,
+        "Peso ETF: %{customdata[4]}",
+        "Peso Benchmark: %{customdata[5]}",
+        "Δ Peso: %{customdata[6]}"
+    ]);
+
+    /* Curva de bonos según VALMER */
 
     if (valmer.length) {
 
         traces.push({
-
-            x:
-                valmer.map(
-                    row =>
-                        row.DurValmer
-                ),
-
-            y:
-                valmer.map(
-                    row =>
-                        row.YtmValmer
-                ),
-
-            mode:
-                "lines+markers",
-
-            name:
-                "VALMER",
-
-            marker: {
-                size: 7,
-                color: COLORS.primarySoft
-            },
-
-            line: {
-                width: 2,
-                color: COLORS.primarySoft
-            },
-
-            customdata:
-                valmer.map(
-                    row => [
-                        row.Bono,
-                        row.Vencimiento,
-                        row.DurValmer,
-                        row.YtmValmer,
-                        row.PesoETF,
-                        row.PesoBenchmark,
-                        row.Diferencia
-                    ]
-                ),
-
-            hovertemplate:
-
-                "<b>%{customdata[0]}</b>" +
-
-                "<br>Vencimiento: %{customdata[1]}" +
-
-                "<br>Duración VALMER: %{customdata[2]:.4f}" +
-
-                "<br>YTM VALMER: %{customdata[3]:.3f}%" +
-
-                "<br>Peso ETF: %{customdata[4]:.2%}" +
-
-                "<br>Peso Benchmark: %{customdata[5]:.2%}" +
-
-                "<br>Δ Peso: %{customdata[6]:.2%}" +
-
-                "<extra></extra>"
-
+            x: valmer.map(row => row.DurValmer),
+            y: valmer.map(row => row.YtmValmer),
+            mode: "lines+markers",
+            name: "VALMER",
+            marker: { size: 7, color: T.valmer },
+            line: { width: 2, color: T.valmer },
+            customdata: detail(valmer, "DurValmer", "YtmValmer"),
+            hovertemplate: hover("VALMER")
         });
 
     }
 
-
-    /*
-     * Curva de bonos según MEF
-     */
+    /* Curva de bonos según MEF */
 
     if (mef.length) {
 
         traces.push({
-
-            x:
-                mef.map(
-                    row =>
-                        row.DurMef
-                ),
-
-            y:
-                mef.map(
-                    row =>
-                        row.YtmMef
-                ),
-
-            mode:
-                "lines+markers",
-
-            name:
-                "MEF",
-
-            marker: {
-                size: 7,
-                color: COLORS.benchSoft
-            },
-
-            line: {
-                width: 2,
-                dash: "dash",
-                color: COLORS.benchSoft
-            },
-
-            customdata:
-                mef.map(
-                    row => [
-                        row.Bono,
-                        row.Vencimiento,
-                        row.DurMef,
-                        row.YtmMef,
-                        row.PesoETF,
-                        row.PesoBenchmark,
-                        row.Diferencia
-                    ]
-                ),
-
-            hovertemplate:
-
-                "<b>%{customdata[0]}</b>" +
-
-                "<br>Vencimiento: %{customdata[1]}" +
-
-                "<br>Duración MEF: %{customdata[2]:.4f}" +
-
-                "<br>YTM MEF: %{customdata[3]:.3f}%" +
-
-                "<br>Peso ETF: %{customdata[4]:.2%}" +
-
-                "<br>Peso Benchmark: %{customdata[5]:.2%}" +
-
-                "<br>Δ Peso: %{customdata[6]:.2%}" +
-
-                "<extra></extra>"
-
+            x: mef.map(row => row.DurMef),
+            y: mef.map(row => row.YtmMef),
+            mode: "lines+markers",
+            name: "MEF",
+            marker: { size: 7, color: T.mef },
+            line: { width: 2, dash: "dash", color: T.mef },
+            customdata: detail(mef, "DurMef", "YtmMef"),
+            hovertemplate: hover("MEF")
         });
 
     }
 
-
-    /*
-     * ETFPESOV — punto agregado
-     */
+    /* ETFPESOV — punto agregado */
 
     const fondoRow =
-        data.find(
-            row =>
-                row.DuracionETF !== null &&
-                row.YtmETF !== null
-        );
-
+        data.find(row => row.DuracionETF !== null && row.YtmETF !== null);
 
     if (fondoRow) {
 
         traces.push({
-
-            x: [
-                fondoRow.DuracionETF
-            ],
-
-            y: [
-                fondoRow.YtmETF
-            ],
-
-            mode:
-                "markers",
-
-            name:
-                "ETFPESOV",
-
+            x: [fondoRow.DuracionETF],
+            y: [fondoRow.YtmETF],
+            mode: "markers",
+            name: "ETFPESOV",
             marker: {
                 size: 16,
                 symbol: "diamond",
-                color: COLORS.primary,
-                line: {
-                    width: 1.5,
-                    color: "white"
-                }
+                color: T.etf,
+                line: { width: 1.5, color: T.surface }
             },
-
-            customdata: [[
-                fondoRow.VencimientoETF,
-                fondoRow.DuracionETF,
-                fondoRow.YtmETF
-            ]],
-
-            hovertemplate:
-
-                "<b>ETFPESOV</b>" +
-
-                "<br>Vencimiento: %{customdata[0]}" +
-
-                "<br>Duración: %{customdata[1]:.3f}" +
-
-                "<br>YTM: %{customdata[2]:.3f}%" +
-
-                "<extra></extra>"
-
+            customdata: [[dateLabel(fondoRow.VencimientoETF), formatDuration(fondoRow.DuracionETF), formatYTM(fondoRow.YtmETF)]],
+            hovertemplate: hoverLines([
+                "<b>ETFPESOV</b>",
+                "Vencimiento: %{customdata[0]}",
+                "Duración: %{customdata[1]}",
+                "YTM: %{customdata[2]}"
+            ])
         });
 
     }
 
-
-    /*
-     * BENCHMARK — punto agregado
-     */
+    /* BENCHMARK — punto agregado */
 
     const benchmarkRow =
-        data.find(
-            row =>
-                row.DuracionBenchmark !== null &&
-                row.YtmBenchmark !== null
-        );
-
+        data.find(row => row.DuracionBenchmark !== null && row.YtmBenchmark !== null);
 
     if (benchmarkRow) {
 
         traces.push({
-
-            x: [
-                benchmarkRow.DuracionBenchmark
-            ],
-
-            y: [
-                benchmarkRow.YtmBenchmark
-            ],
-
-            mode:
-                "markers",
-
-            name:
-                "Benchmark",
-
+            x: [benchmarkRow.DuracionBenchmark],
+            y: [benchmarkRow.YtmBenchmark],
+            mode: "markers",
+            name: "Benchmark",
             marker: {
                 size: 14,
                 symbol: "square",
-                color: COLORS.bench,
-                line: {
-                    width: 1.5,
-                    color: "white"
-                }
+                color: T.bench,
+                line: { width: 1.5, color: T.surface }
             },
-
-            customdata: [[
-                benchmarkRow.VencimientoBenchmark,
-                benchmarkRow.DuracionBenchmark,
-                benchmarkRow.YtmBenchmark
-            ]],
-
-            hovertemplate:
-
-                "<b>Benchmark</b>" +
-
-                "<br>Vencimiento: %{customdata[0]}" +
-
-                "<br>Duración: %{customdata[1]:.3f}" +
-
-                "<br>YTM: %{customdata[2]:.3f}%" +
-
-                "<extra></extra>"
-
+            customdata: [[dateLabel(benchmarkRow.VencimientoBenchmark), formatDuration(benchmarkRow.DuracionBenchmark), formatYTM(benchmarkRow.YtmBenchmark)]],
+            hovertemplate: hoverLines([
+                "<b>Benchmark</b>",
+                "Vencimiento: %{customdata[0]}",
+                "Duración: %{customdata[1]}",
+                "YTM: %{customdata[2]}"
+            ])
         });
 
     }
 
-
-    Plotly.react(
-
+    plot(
         "durationCurveChart",
-
         traces,
-
         {
-
-            ...baseLayout,
-
-            xaxis: {
-
-                title:
-                    "Duración",
-
-                gridcolor:
-                    COLORS.grid,
-
-                zeroline:
-                    false
-
-            },
-
-            yaxis: {
-
-                title:
-                    "YTM (%)",
-
-                ticksuffix:
-                    "%",
-
-                gridcolor:
-                    COLORS.grid,
-
-                zeroline:
-                    false
-
-            },
-
-            legend: {
-
-                orientation:
-                    "h",
-
-                y:
-                    1.08,
-
-                x:
-                    0
-
-            }
-
+            ...baseLayout(T),
+            xaxis: axis(T, { title: "Duración" }),
+            yaxis: axis(T, { title: "YTM (%)", ticksuffix: "%" }),
+            legend: { orientation: "h", y: 1.08, x: 0 },
+            hovermode: "closest"
         },
-
-        {
-
-            responsive:
-                true,
-
-            displaylogo:
-                false
-
-        }
-
+        "Sin datos de duración y YTM para esta fecha"
     );
 
 }
+
 
 /* =========================================================
    SPREAD HISTÓRICO — ETFPESOV VS CURVA INTERPOLADA
 ========================================================= */
 
-function renderSpreadHistory(selectedDate) {
+function renderSpreadHistory(selectedDate, T) {
 
     /* Agrupa toda la base por fecha (no solo la fecha elegida). */
 
@@ -2435,71 +2967,44 @@ function renderSpreadHistory(selectedDate) {
 
     dates.forEach(date => {
 
-        const rows = byDate.get(date);
+        const s = curveSpreads(byDate.get(date));
 
-        const fondoRow = rows.find(
-            r => r.DuracionETF !== null && r.YtmETF !== null
-        );
-
-        if (!fondoRow) {
-            spreadValmer.push(null);
-            spreadMef.push(null);
-            return;
-        }
-
-        const curvaValmer = interpolateCurveYtm(
-            rows, fondoRow.DuracionETF, "DurValmer", "YtmValmer"
-        );
-
-        const curvaMef = interpolateCurveYtm(
-            rows, fondoRow.DuracionETF, "DurMef", "YtmMef"
-        );
-
-        spreadValmer.push(
-            curvaValmer !== null
-                ? (fondoRow.YtmETF - curvaValmer) * 100
-                : null
-        );
-
-        spreadMef.push(
-            curvaMef !== null
-                ? (fondoRow.YtmETF - curvaMef) * 100
-                : null
-        );
+        spreadValmer.push(s.valmer);
+        spreadMef.push(s.mef);
 
     });
 
-    const traces = [
+    const traces = [];
 
-        {
+    if (spreadValmer.some(v => v !== null)) {
+
+        traces.push({
             x: dates,
             y: spreadValmer,
             mode: "lines",
             name: "vs VALMER",
-            line: { width: 2, color: COLORS.primary },
+            line: { width: 2, color: T.valmer },
             connectgaps: false,
-            hovertemplate:
-                "<b>%{x}</b>" +
-                "<br>Spread vs VALMER: %{y:.1f} pb" +
-                "<extra></extra>"
-        },
+            hovertemplate: "vs VALMER: %{y:.1f} pb<extra></extra>"
+        });
 
-        {
+    }
+
+    if (spreadMef.some(v => v !== null)) {
+
+        traces.push({
             x: dates,
             y: spreadMef,
             mode: "lines",
             name: "vs MEF",
-            line: { width: 1.8, dash: "dash", color: COLORS.bench },
+            line: { width: 1.8, dash: "dash", color: T.mef },
             connectgaps: false,
-            hovertemplate:
-                "<b>%{x}</b>" +
-                "<br>Spread vs MEF: %{y:.1f} pb" +
-                "<extra></extra>"
-        }
+            hovertemplate: "vs MEF: %{y:.1f} pb<extra></extra>"
+        });
 
-    ];
+    }
 
-    Plotly.react(
+    plot(
 
         "spreadHistoryChart",
 
@@ -2507,25 +3012,25 @@ function renderSpreadHistory(selectedDate) {
 
         {
 
-            ...baseLayout,
+            ...baseLayout(T),
 
             margin: { l: 60, r: 25, t: 10, b: 55 },
 
-            xaxis: {
+            xaxis: axis(T, {
                 title: "Fecha",
                 type: "date",
-                gridcolor: COLORS.grid,
-                zeroline: false
-            },
+                tickformat: "%d/%m/%y",
+                hoverformat: "%d/%m/%Y"
+            }),
 
-            yaxis: {
+            yaxis: axis(T, {
                 title: "Spread (pb)",
                 ticksuffix: " pb",
-                gridcolor: COLORS.grid,
                 zeroline: true,
-                zerolinecolor: "#b8b7b0",
                 zerolinewidth: 1.5
-            },
+            }),
+
+            /* Marca de la fecha seleccionada */
 
             shapes: selectedDate ? [{
                 type: "line",
@@ -2534,64 +3039,76 @@ function renderSpreadHistory(selectedDate) {
                 yref: "paper",
                 y0: 0,
                 y1: 1,
-                line: { color: COLORS.amber, width: 1, dash: "dot" }
+                line: { color: T.tick, width: 1, dash: "dot" }
             }] : [],
 
-            legend: { orientation: "h", y: 1.08, x: 0 }
+            legend: { orientation: "h", y: 1.08, x: 0 },
+
+            hovermode: "x unified"
 
         },
 
-        { responsive: true, displaylogo: false }
+        "Sin datos suficientes de la curva (VALMER / MEF) y del fondo para calcular el spread"
 
     );
 
 }
-    
+
+
 /* =========================================================
    DIFERENCIA DE PESOS
+
+   La altura crece con el número de bonos para que las etiquetas
+   no se amontonen.
 ========================================================= */
 
-function renderDifference(data) {
+function chartHeight(count) {
+
+    return Math.max(470, count * 26 + 110);
+
+}
+
+
+/*
+ * Rango del eje X con margen a ambos lados (incluye el 0), para que el
+ * texto de las barras más largas no se encime con los nombres de los bonos.
+ */
+
+function padRange(values) {
+
+    const lo = Math.min(0, ...values);
+    const hi = Math.max(0, ...values);
+
+    if (lo === 0 && hi === 0) {
+
+        return undefined;
+
+    }
+
+    return [lo * 1.35, hi * 1.35];
+
+}
+
+
+function renderDifference(data, T) {
 
     const sorted =
         [...data].sort(
             (a,b) =>
-                Math.abs(
-                    b.Diferencia ?? 0
-                )
-                -
-                Math.abs(
-                    a.Diferencia ?? 0
-                )
+                Math.abs(b.Diferencia ?? 0) -
+                Math.abs(a.Diferencia ?? 0)
         );
 
+    const traces = sorted.some(row => row.Diferencia !== null)
+        ? [{
 
-    Plotly.react(
+            x: sorted.map(row => (row.Diferencia ?? 0) * 100),
 
-        "differenceChart",
+            y: sorted.map(row => row.Bono),
 
-        [{
+            type: "bar",
 
-            x:
-                sorted.map(
-                    row =>
-                        (
-                            row.Diferencia ??
-                            0
-                        ) * 100
-                ),
-
-            y:
-                sorted.map(
-                    row =>
-                        row.Bono
-                ),
-
-            type:
-                "bar",
-
-            orientation:
-                "h",
+            orientation: "h",
 
             /*
              * Sobreponderado en verde, subponderado en rojo,
@@ -2604,93 +3121,58 @@ function renderDifference(data) {
                     sorted.map(
                         row =>
                             (row.Diferencia ?? 0) >= 0
-                                ? COLORS.green
-                                : COLORS.red
+                                ? T.green
+                                : T.red
                     )
 
             },
 
-            text:
-                sorted.map(
-                    row =>
-                        formatPercentage(
-                            row.Diferencia
-                        )
-                ),
+            text: sorted.map(row => formatPercentage(row.Diferencia)),
 
-            textposition:
-                "outside",
+            textposition: "outside",
 
-            textfont: {
+            cliponaxis: false,
 
-                size:
-                    10,
+            textfont: { size: 11, color: T.tick },
 
-                color:
-                    COLORS.axis
+            hovertemplate: "<b>%{y}</b><br>Diferencia: %{x:.2f}%<extra></extra>"
 
-            },
+        }]
+        : [];
 
-            hovertemplate:
+    plot(
 
-                "<b>%{y}</b>" +
+        "differenceChart",
 
-                "<br>Diferencia: %{x:.2f}%" +
-
-                "<extra></extra>"
-
-        }],
+        traces,
 
         {
 
-            ...baseLayout,
+            ...baseLayout(T),
 
-            margin: {
+            margin: { l: 110, r: 60, t: 5, b: 50 },
 
-                l: 110,
-                r: 55,
-                t: 5,
-                b: 45
+            xaxis: axis(T, {
+                title: "Diferencia de pesos (p.p.)",
+                ticksuffix: "%",
+                zeroline: true,
+                zerolinewidth: 1,
+                range: padRange(sorted.map(row => (row.Diferencia ?? 0) * 100))
+            }),
 
-            },
+            yaxis: axis(T, {
+                autorange: "reversed",
+                automargin: true,
+                showgrid: false
+            }),
 
-            xaxis: {
-
-                title:
-                    "Diferencia de pesos (p.p.)",
-
-                ticksuffix:
-                    "%",
-
-                gridcolor:
-                    COLORS.grid,
-
-                zerolinecolor:
-                    "#d6d5d0",
-
-                zerolinewidth:
-                    1
-
-            },
-
-            yaxis: {
-
-                autorange:
-                    "reversed"
-
-            }
+            bargap: 0.25
 
         },
 
-        {
+        "Sin datos de pesos para esta fecha",
 
-            responsive:
-                true,
-
-            displaylogo:
-                false
-
-        }
+        chartHeight(sorted.length)
 
     );
 
@@ -2699,9 +3181,12 @@ function renderDifference(data) {
 
 /* =========================================================
    CONTRIBUCIÓN POR VARIACIÓN DE PRECIO — ETF VS BENCHMARK
+
+   Barras horizontales: con muchos bonos se leen mejor que con
+   etiquetas inclinadas en el eje X.
 ========================================================= */
 
-function renderComparison(data) {
+function renderComparison(data, T) {
 
     const sorted =
         [...data].sort(
@@ -2710,350 +3195,334 @@ function renderComparison(data) {
                 (a.PrecioPesoETF ?? 0)
         );
 
+    const hasData =
+        sorted.some(row => row.PrecioPesoETF !== null || row.PrecioPesoBenchmark !== null);
+
     const ETFTrace = {
 
-        x: sorted.map(row => row.Bono),
+        x: sorted.map(row => (row.PrecioPesoETF ?? 0) * 100),
 
-        y: sorted.map(row => (row.PrecioPesoETF ?? 0) * 100),
+        y: sorted.map(row => row.Bono),
 
         name: "ETFPESOV",
 
         type: "bar",
 
-        marker: { color: COLORS.primary },
+        orientation: "h",
+
+        marker: { color: T.etf },
 
         customdata: sorted.map(row => [
-            row.Precio,
-            row.PesoETF,
-            row.PrecioPesoETF
+            isNum(row.Precio) ? (row.Precio * 100).toFixed(3) + "%" : "—",
+            formatPercentage(row.PesoETF),
+            isNum(row.PrecioPesoETF) ? (row.PrecioPesoETF * 100).toFixed(4) + "%" : "—"
         ]),
 
-        hovertemplate:
-            "<b>%{x}</b>" +
-            "<br>Variación diaria: %{customdata[0]:.3%}" +
-            "<br>Peso ETFPESOV: %{customdata[1]:.2%}" +
-            "<br>Contribución ETFPESOV: %{customdata[2]:.4%}" +
-            "<extra></extra>"
+        hovertemplate: hoverLines([
+            "<b>%{y}</b>",
+            "Variación diaria: %{customdata[0]}",
+            "Peso ETFPESOV: %{customdata[1]}",
+            "Contribución ETFPESOV: %{customdata[2]}"
+        ])
 
     };
 
     const benchmarkTrace = {
 
-        x: sorted.map(row => row.Bono),
+        x: sorted.map(row => (row.PrecioPesoBenchmark ?? 0) * 100),
 
-        y: sorted.map(row => (row.PrecioPesoBenchmark ?? 0) * 100),
+        y: sorted.map(row => row.Bono),
 
         name: "Benchmark",
 
         type: "bar",
 
-        marker: { color: COLORS.benchSoft },
+        orientation: "h",
+
+        marker: { color: T.bench },
 
         customdata: sorted.map(row => [
-            row.Precio,
-            row.PesoBenchmark,
-            row.PrecioPesoBenchmark
+            isNum(row.Precio) ? (row.Precio * 100).toFixed(3) + "%" : "—",
+            formatPercentage(row.PesoBenchmark),
+            isNum(row.PrecioPesoBenchmark) ? (row.PrecioPesoBenchmark * 100).toFixed(4) + "%" : "—"
         ]),
 
-        hovertemplate:
-            "<b>%{x}</b>" +
-            "<br>Variación diaria: %{customdata[0]:.3%}" +
-            "<br>Peso Benchmark: %{customdata[1]:.2%}" +
-            "<br>Contribución Benchmark: %{customdata[2]:.4%}" +
-            "<extra></extra>"
+        hovertemplate: hoverLines([
+            "<b>%{y}</b>",
+            "Variación diaria: %{customdata[0]}",
+            "Peso Benchmark: %{customdata[1]}",
+            "Contribución Benchmark: %{customdata[2]}"
+        ])
 
     };
 
-    Plotly.react(
+    plot(
 
         "comparisonChart",
 
-        [ETFTrace, benchmarkTrace],
+        hasData ? [ETFTrace, benchmarkTrace] : [],
 
         {
-            ...baseLayout,
+            ...baseLayout(T),
             barmode: "group",
-            bargap: 0.25,
-            margin: { l: 60, r: 20, t: 10, b: 150 },
-            xaxis: { tickangle: -45 },
-            yaxis: {
+            bargap: 0.3,
+            margin: { l: 110, r: 25, t: 30, b: 50 },
+            xaxis: axis(T, {
                 title: "Contribución (p.p.)",
                 ticksuffix: "%",
-                gridcolor: COLORS.grid,
-                zerolinecolor: "#d6d5d0"
-            },
-            legend: { orientation: "h", y: -0.38, yanchor: "top", x: 0 }
+                zeroline: true,
+                zerolinewidth: 1
+            }),
+            yaxis: axis(T, {
+                autorange: "reversed",
+                automargin: true,
+                showgrid: false
+            }),
+            legend: { orientation: "h", y: 1.04, yanchor: "bottom", x: 0 }
         },
 
-        { responsive: true, displaylogo: false }
+        "Sin datos de precio y peso para esta fecha",
+
+        chartHeight(sorted.length)
     );
 }
 
 
 /* =========================================================
-   TABLA
+   TABLA — ordenable y con búsqueda
 ========================================================= */
 
-function renderTable(
-    data,
-    cashETF,
-    cashBenchmark,
-    cashDifference
-) {
+let tableContext = null;
 
-    const table =
-        document.getElementById(
-            "bondTable"
+const tableState = { key: "Vencimiento", dir: 1, query: "" };
+
+
+function sortedRows(rows) {
+
+    const { key, dir } = tableState;
+
+    return [...rows].sort((a, b) => {
+
+        const x = a[key];
+        const y = b[key];
+
+        /* Los vacíos van siempre al final */
+
+        if (x === null && y === null) return 0;
+        if (x === null) return 1;
+        if (y === null) return -1;
+
+        const order = typeof x === "string"
+            ? x.localeCompare(y, "es", { numeric: true })
+            : x - y;
+
+        return order * dir;
+
+    });
+
+}
+
+
+function updateSortHeaders() {
+
+    document.querySelectorAll("th[data-sort]").forEach(th => {
+
+        th.setAttribute(
+            "aria-sort",
+            th.dataset.sort === tableState.key
+                ? (tableState.dir === 1 ? "ascending" : "descending")
+                : "none"
         );
+
+    });
+
+}
+
+
+document.querySelectorAll("th[data-sort]").forEach(th => {
+
+    th.tabIndex = 0;
+
+    const sort = () => {
+
+        const key = th.dataset.sort;
+
+        if (tableState.key === key) {
+
+            tableState.dir = -tableState.dir;
+
+        }
+        else {
+
+            tableState.key = key;
+
+            /* Texto y fechas: A→Z / antiguo→reciente; números: de mayor a menor */
+
+            tableState.dir = (key === "Bono" || key === "Vencimiento") ? 1 : -1;
+
+        }
+
+        renderTable();
+
+    };
+
+    th.addEventListener("click", sort);
+
+    th.addEventListener("keydown", e => {
+
+        if (e.key === "Enter" || e.key === " ") {
+
+            e.preventDefault();
+            sort();
+
+        }
+
+    });
+
+});
+
+
+document.getElementById("bondSearch").addEventListener("input", event => {
+
+    tableState.query = event.target.value;
+
+    renderTable();
+
+});
+
+
+function renderTable() {
+
+    if (!tableContext) {
+
+        return;
+
+    }
+
+    const { data, cashETF, cashBenchmark, cashDifference } = tableContext;
+
+    const table = document.getElementById("bondTable");
+
+    updateSortHeaders();
 
 
     /*
      * FILAS DE BONOS
      */
 
+    const query = normalizeText(tableState.query);
+
+    const visible = sortedRows(
+        query
+            ? data.filter(row => normalizeText(row.Bono).includes(query))
+            : data
+    );
+
     const bondRows =
-        data
-            .map(
-                row => {
+        visible.length
+            ? visible
+                .map(row => {
 
                     /*
                      * Si Diferencia está vacía,
                      * no la convertimos a 0 visualmente.
                      */
 
-                    const difference =
-                        row.Diferencia;
+                    const difference = row.Diferencia;
 
+                    let className = "";
 
-                    let className =
-                        "";
+                    if (difference !== null && difference > 0) {
 
-
-                    if (
-                        difference !== null &&
-                        difference > 0
-                    ) {
-
-                        className =
-                            "positive";
+                        className = "positive";
 
                     }
+                    else if (difference !== null && difference < 0) {
 
-                    else if (
-                        difference !== null &&
-                        difference < 0
-                    ) {
-
-                        className =
-                            "negative";
+                        className = "negative";
 
                     }
-
 
                     return `
 
                         <tr>
 
-                            <td>
+                            <td><strong>${escapeHTML(row.Bono)}</strong></td>
 
-                                <strong>
+                            <td>${dateLabel(row.Vencimiento)}</td>
 
-                                    ${escapeHTML(
-                                        row.Bono
-                                    )}
+                            <td class="numeric">${formatPercentage(row.PesoBenchmark)}</td>
 
-                                </strong>
+                            <td class="numeric">${formatPercentage(row.PesoETF)}</td>
 
-                            </td>
+                            <td class="numeric ${className}">${formatPercentage(row.Diferencia)}</td>
 
+                            <td class="numeric">${formatDuration(row.DurValmer)}</td>
 
-                            <td>
+                            <td class="numeric">${formatYTM(row.YtmValmer)}</td>
 
-                                ${dateLabel(
-                                    row.Vencimiento
-                                )}
+                            <td class="numeric">${formatDuration(row.DurMef)}</td>
 
-                            </td>
-
-
-                            <td class="numeric">
-
-                                ${formatPercentage(
-                                    row.PesoBenchmark
-                                )}
-
-                            </td>
-
-
-                            <td class="numeric">
-
-                                ${formatPercentage(
-                                    row.PesoETF
-                                )}
-
-                            </td>
-
-
-                            <td class="numeric ${className}">
-
-                                ${formatPercentage(
-                                    row.Diferencia
-                                )}
-
-                            </td>
-
-
-                            <td class="numeric">
-
-                                ${formatDuration(
-                                    row.DurValmer
-                                )}
-
-                            </td>
-
-
-                            <td class="numeric">
-
-                                ${formatYTM(
-                                    row.YtmValmer
-                                )}
-
-                            </td>
-
-
-                            <td class="numeric">
-
-                                ${formatDuration(
-                                    row.DurMef
-                                )}
-
-                            </td>
-
-
-                            <td class="numeric">
-
-                                ${formatYTM(
-                                    row.YtmMef
-                                )}
-
-                            </td>
+                            <td class="numeric">${formatYTM(row.YtmMef)}</td>
 
                         </tr>
 
                     `;
 
-                }
-            )
-            .join("");
+                })
+                .join("")
+            : `<tr class="no-results"><td colspan="9">Ningún bono coincide con la búsqueda.</td></tr>`;
 
 
     /*
      * COLOR DE DIFERENCIA DE CASH
      */
 
-    let cashClass =
-        "";
+    let cashClass = "";
 
+    if (cashDifference > 0) {
 
-    if (
-        cashDifference > 0
-    ) {
-
-        cashClass =
-            "positive";
+        cashClass = "positive";
 
     }
+    else if (cashDifference < 0) {
 
-    else if (
-        cashDifference < 0
-    ) {
-
-        cashClass =
-            "negative";
+        cashClass = "negative";
 
     }
 
 
     /*
-     * FILA CASH
+     * FILA CASH (siempre al final)
      */
 
     const cashRow = `
 
         <tr class="cash-row">
 
-            <td>
+            <td><strong>Cash</strong></td>
 
-                <strong>
-                    Cash
-                </strong>
+            <td>—</td>
 
-            </td>
+            <td class="numeric">${formatPercentage(cashBenchmark)}</td>
 
+            <td class="numeric">${formatPercentage(cashETF)}</td>
 
-            <td>
-                —
-            </td>
+            <td class="numeric ${cashClass}">${formatPercentage(cashDifference)}</td>
 
+            <td class="numeric">—</td>
 
-            <td class="numeric">
+            <td class="numeric">—</td>
 
-                ${formatPercentage(
-                    cashBenchmark
-                )}
+            <td class="numeric">—</td>
 
-            </td>
-
-
-            <td class="numeric">
-
-                ${formatPercentage(
-                    cashETF
-                )}
-
-            </td>
-
-
-            <td class="numeric ${cashClass}">
-
-                ${formatPercentage(
-                    cashDifference
-                )}
-
-            </td>
-
-
-            <td class="numeric">
-                —
-            </td>
-
-
-            <td class="numeric">
-                —
-            </td>
-
-
-            <td class="numeric">
-                —
-            </td>
-
-
-            <td class="numeric">
-                —
-            </td>
+            <td class="numeric">—</td>
 
         </tr>
 
     `;
 
-
-    /*
-     * BONOS + CASH
-     */
-
-    table.innerHTML =
-        bondRows +
-        cashRow;
+    table.innerHTML = bondRows + cashRow;
 
 }
 
