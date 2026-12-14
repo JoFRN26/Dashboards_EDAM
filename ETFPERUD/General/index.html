@@ -249,6 +249,9 @@
       <label class="btn-sec" for="fileInput" title="Cargar otro archivo .xlsx / .csv (también puedes arrastrarlo a la página)">
         <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2M7 9l5-5 5 5M12 4v12"/></svg> Cargar archivo
       </label>
+      <a class="btn-sec" href="https://jofrn26.github.io/Dashboards_EDAM/ETFPERUD/Acciones/" target="_blank" rel="noopener noreferrer">
+        <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6H6a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6M11 13l9-9M15 4h5v5"/></svg> Dashboard de Acciones
+      </a>
     </div>
   </div>
 
@@ -1360,7 +1363,7 @@ function handleFile(evt) {
           x = x.lastIndexOf(',') > x.lastIndexOf('.') ? x.replace(/\./g,'').replace(',','.') : x.replace(/,/g,'');
         } else if (x.includes(',')) {
           const parts = x.split(',');
-          x = parts.length === 2 && parts[1].length <= 4 ? parts[0]+'.'+parts[1] : parts.join('');
+          x = parts.length === 2 ? parts[0]+'.'+parts[1] : parts.join('');   // una sola coma = decimal; varias = miles
         }
         const parsed = parseFloat(x); return Number.isFinite(parsed) ? parsed : null;
       };
